@@ -31,6 +31,7 @@ h3{font-size:14px;margin:0 0 10px}
 .field{display:block;margin:17px 0 7px;font-size:11px;font-weight:900;color:#52616a;text-transform:uppercase;letter-spacing:.09em}
 input,select{width:100%;border:1px solid #dce4e1;border-radius:12px;padding:13px 14px;background:#fbfcfb;color:var(--ink);outline:none}
 input:focus,select:focus{border-color:#4a9875;box-shadow:0 0 0 3px #23845d18}
+.password-wrap{position:relative;display:flex;align-items:center}.password-wrap input{padding-right:52px}.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);background:transparent;color:#60716a;padding:8px 10px;border-radius:9px;font-size:18px;line-height:1}.password-toggle:hover{background:#eaf2ed;transform:translateY(-50%)}
 .primary{background:var(--green);color:white;width:100%;margin-top:16px;box-shadow:0 8px 18px #176b4b25}
 .primary:hover{background:#0f583c}
 .secondary{background:#eaf2ed;color:#17583e}
@@ -309,12 +310,12 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <section id="loginView" class="login">
 <div class="tag">PRIVAT TÄVLING</div><h1 style="margin-top:14px">Välkommen till Tipsbladet.</h1><p class="muted">Logga in med ditt personliga användarnamn och lösenord.</p>
 <label class="field" for="username">Användarnamn</label><input id="username" autocomplete="username" placeholder="Ditt användarnamn">
-<label class="field" for="password">Lösenord</label><input id="password" type="password" autocomplete="current-password" placeholder="Ditt lösenord" onkeydown="if(event.key==='Enter')login()">
+<label class="field" for="password">Lösenord</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Ditt lösenord" onkeydown="if(event.key==='Enter')login()"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('password',this)">◉</button></div>
 <button class="primary" id="loginButton" onclick="login()">Logga in</button><p id="loginMsg" class="tiny">Du behöver ingen extern e-postadress.</p>
 </section>
 <section id="appView" class="hide">
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
-<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button data-tab="history" onclick="showTab('history',this)">Historik</button><button data-tab="newspaper" onclick="showTab('newspaper',this)">Tidningen</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
+<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button data-tab="history" onclick="showTab('history',this)">Historik</button><button data-tab="newspaper" onclick="showTab('newspaper',this)">Tidningen</button><button data-tab="account" onclick="showTab('account',this)">Mitt konto</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
 <section id="tab-home">
 <div class="stats">
 <div class="stat"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span></div>
@@ -381,8 +382,16 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <article class="archive-item"><a href="tidningen/nummer-1.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-1.jpg" alt="Omslag Tipsbladet nummer 1" loading="lazy"></a><strong>Tipsbladet · nummer 1</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-1.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
 <article class="archive-item"><a href="tidningen/special.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/special.jpg" alt="Omslag Tipsbladet Special" loading="lazy"></a><strong>Tipsbladet Special</strong><p class="tiny">Landslagsuppehållet</p><a href="tidningen/special.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
 </div></div></section>
+<section id="tab-account" class="hide">
+<div class="card" style="max-width:620px;border-top:3px solid var(--green)">
+<h2>Mitt konto</h2><p class="muted" style="font-size:13px">Byt ditt lösenord utan e-postadress. Ditt nuvarande lösenord kontrolleras innan ändringen genomförs.</p>
+<label class="field" for="currentAccountPassword">Nuvarande lösenord</label><div class="password-wrap"><input id="currentAccountPassword" type="password" autocomplete="current-password" placeholder="Ditt nuvarande lösenord"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('currentAccountPassword',this)">◉</button></div>
+<label class="field" for="newAccountPassword">Nytt lösenord</label><div class="password-wrap"><input id="newAccountPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newAccountPassword',this)">◉</button></div>
+<label class="field" for="confirmAccountPassword">Bekräfta nytt lösenord</label><div class="password-wrap"><input id="confirmAccountPassword" type="password" autocomplete="new-password" placeholder="Skriv det nya lösenordet igen"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('confirmAccountPassword',this)">◉</button></div>
+<button class="primary" id="changePasswordButton" onclick="changeOwnPassword()">Byt lösenord</button><p id="changePasswordMsg" class="tiny" role="status" aria-live="polite"></p>
+</div></section>
 <section id="tab-admin" class="hide">
-<div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
+<div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newPassword',this)">◉</button></div><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
 <div class="card" style="grid-column:1/-1"><h2>Registrera matchresultat</h2><p class="muted" style="font-size:13px">Här visas matcher vars avspark har passerat. Fyll i slutresultatet för alla matcher. Målskyttar registreras endast för Match of the GW.</p><div id="adminResultsList" class="admin-fixture-list">Laddar spelade matcher…</div><p id="adminResultsMsg" class="tiny" aria-live="polite"></p></div>
 <div class="card"><h2>Importstatus</h2><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><strong>380</strong><span>FÖRUTSAGDA MATCHER I SCHEMAT</span></div><div class="stat"><strong>150</strong><span>MATCHRESULTAT I HISTORIKEN</span></div><div class="stat"><strong>5</strong><span>DELTAGARE</span></div><div class="stat"><strong>38</strong><span>MATCH OF THE GW-VAL</span></div></div><p class="tiny">Importen tar med befintliga tips, registrerade resultat, poäng, omgångsvinnare, sluttabellstips och spelarlistor.</p></div></div>
 </section>
@@ -526,6 +535,35 @@ async function loadTipData(){
 function fmtSwedish(iso){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(iso));}
 function fmtKickoff(iso){const d=new Date(iso);return {date:new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(d),time:new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',hour:'2-digit',minute:'2-digit'}).format(d)};}
 function stockholmDateTimeInput(iso){const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));return `${v.year}-${v.month}-${v.day}T${v.hour}:${v.minute}`;}
+function togglePassword(inputId,button){
+  const field=document.getElementById(inputId);if(!field)return;
+  const reveal=field.type==='password';field.type=reveal?'text':'password';
+  button.textContent=reveal?'◎':'◉';button.setAttribute('aria-label',reveal?'Dölj lösenord':'Visa lösenord');button.title=reveal?'Dölj lösenord':'Visa lösenord';
+}
+async function changeOwnPassword(){
+  const msg=document.getElementById('changePasswordMsg');
+  const button=document.getElementById('changePasswordButton');
+  const current=document.getElementById('currentAccountPassword').value;
+  const next=document.getElementById('newAccountPassword').value;
+  const confirm=document.getElementById('confirmAccountPassword').value;
+  if(!current||!next||!confirm){msg.textContent='Fyll i alla tre lösenordsfälten.';return;}
+  if(next.length<12){msg.textContent='Det nya lösenordet måste innehålla minst 12 tecken.';return;}
+  if(next!==confirm){msg.textContent='De nya lösenorden stämmer inte överens.';return;}
+  if(next===current){msg.textContent='Välj ett annat lösenord än ditt nuvarande.';return;}
+  if(!currentProfile?.username||!currentProfile?.id){msg.textContent='Din inloggning kunde inte verifieras. Logga ut och in igen.';return;}
+  button.disabled=true;msg.textContent='Kontrollerar nuvarande lösenord…';
+  try{
+    const {data:authData,error:authError}=await supabaseClient.auth.signInWithPassword({email:`${currentProfile.username}@tipsbladet.invalid`,password:current});
+    if(authError||!authData?.user||authData.user.id!==currentProfile.id){msg.textContent='Nuvarande lösenord är felaktigt.';button.disabled=false;return;}
+    msg.textContent='Uppdaterar lösenord…';
+    const {error:updateError}=await supabaseClient.auth.updateUser({password:next});
+    if(updateError){msg.textContent='Lösenordet kunde inte ändras: '+updateError.message;button.disabled=false;return;}
+    ['currentAccountPassword','newAccountPassword','confirmAccountPassword'].forEach(id=>document.getElementById(id).value='');
+    msg.textContent='Lösenordet är ändrat. Använd det nya nästa gång du loggar in.';
+  }catch(e){msg.textContent='Tekniskt fel: '+(e?.message||String(e));}
+  button.disabled=false;
+}
+
 async function login(){
   const username=document.getElementById('username').value.trim().toLowerCase();
   const password=document.getElementById('password').value;
@@ -660,7 +698,7 @@ function renderHistory(){
  }).join('')||'<p class="muted">Inga färdigspelade matcher hittades i den här omgången.</p>';
 }
 
-function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
+function showTab(name,btn){['home','tips','table','final','history','newspaper','account','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
 async function loadAdminResults(){
  const host=document.getElementById('adminResultsList'); if(!host||currentProfile?.role!=='admin')return;

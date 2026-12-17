@@ -352,6 +352,9 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 .motgw-loading{grid-column:1/-1;padding:22px;border-radius:12px;background:#1c2a33;color:#bdc9ce;font-size:12px}
 @media(max-width:620px){.motgw-hero-image{max-height:260px;object-fit:cover}.motgw-hero-caption{padding:20px 10px 9px;font-size:9px}}
 
+
+.feedback-textarea{width:100%;min-height:120px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface,transparent);color:var(--ink);font:inherit;font-size:14px;box-sizing:border-box}
+.feedback-item{padding:12px 0;border-bottom:1px solid var(--line)}.feedback-item:last-child{border-bottom:0}.feedback-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.feedback-message{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0;font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -458,11 +461,11 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <label class="field" for="newAccountPassword">Nytt lösenord</label><div class="password-wrap"><input id="newAccountPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newAccountPassword',this)">◉</button></div>
 <label class="field" for="confirmAccountPassword">Bekräfta nytt lösenord</label><div class="password-wrap"><input id="confirmAccountPassword" type="password" autocomplete="new-password" placeholder="Skriv det nya lösenordet igen"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('confirmAccountPassword',this)">◉</button></div>
 <button class="primary" id="changePasswordButton" onclick="changeOwnPassword()">Byt lösenord</button><p id="changePasswordMsg" class="tiny" role="status" aria-live="polite"></p>
-</div><div class="settings-logout"><button id="logout" class="logout" type="button" onclick="logout()">Logga ut</button></div></div></div>
+</div><div class="settings-section"><h3>Lämna feedback</h3><p class="muted" style="font-size:13px">Har du upptäckt något som inte fungerar eller har du ett förslag? Skriv direkt till administratören.</p><label class="field" for="feedbackMessage">Ditt meddelande</label><textarea id="feedbackMessage" class="feedback-textarea" maxlength="5000" placeholder="Skriv din feedback här…"></textarea><button type="button" class="primary" id="sendFeedbackButton" onclick="sendFeedback()">Skicka feedback</button><p id="feedbackSendMsg" class="tiny" role="status" aria-live="polite"></p></div><div class="settings-logout"><button id="logout" class="logout" type="button" onclick="logout()">Logga ut</button></div></div></div>
 <section id="tab-admin" class="hide">
 <div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newPassword',this)">◉</button></div><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
 <div class="card" style="grid-column:1/-1"><h2>Registrera matchresultat</h2><p class="muted" style="font-size:13px">Här visas matcher vars avspark har passerat. Fyll i slutresultatet för alla matcher. Målskyttar registreras endast för Match of the GW.</p><div id="adminResultsList" class="admin-fixture-list">Laddar spelade matcher…</div><p id="adminResultsMsg" class="tiny" aria-live="polite"></p></div>
-<div class="card"><h2>Importstatus</h2><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><strong>380</strong><span>FÖRUTSAGDA MATCHER I SCHEMAT</span></div><div class="stat"><strong>150</strong><span>MATCHRESULTAT I HISTORIKEN</span></div><div class="stat"><strong>5</strong><span>DELTAGARE</span></div><div class="stat"><strong>38</strong><span>MATCH OF THE GW-VAL</span></div></div><p class="tiny">Importen tar med befintliga tips, registrerade resultat, poäng, omgångsvinnare, sluttabellstips och spelarlistor.</p></div></div>
+<div class="card" style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">Feedback från deltagarna</h2><p class="muted" style="font-size:12px;margin:0">Meddelanden som skickats via Inställningar.</p></div><button type="button" class="secondary" onclick="loadFeedbackInbox()">Uppdatera</button></div><div id="feedbackInbox" style="margin-top:12px"><p class="tiny">Laddar feedback…</p></div></div><div class="card"><h2>Importstatus</h2><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><strong>380</strong><span>FÖRUTSAGDA MATCHER I SCHEMAT</span></div><div class="stat"><strong>150</strong><span>MATCHRESULTAT I HISTORIKEN</span></div><div class="stat"><strong>5</strong><span>DELTAGARE</span></div><div class="stat"><strong>38</strong><span>MATCH OF THE GW-VAL</span></div></div><p class="tiny">Importen tar med befintliga tips, registrerade resultat, poäng, omgångsvinnare, sluttabellstips och spelarlistor.</p></div></div>
 </section>
 </section>
 </main></div>
@@ -724,6 +727,47 @@ async function restoreExistingSession(){
   }
 }
 window.addEventListener('DOMContentLoaded',()=>{restoreExistingSession();});
+async function sendFeedback(){
+ const input=document.getElementById('feedbackMessage');
+ const msg=document.getElementById('feedbackSendMsg');
+ const button=document.getElementById('sendFeedbackButton');
+ const message=(input?.value||'').trim();
+ if(!currentProfile?.id){msg.textContent='Du måste vara inloggad för att skicka feedback.';return;}
+ if(!message){msg.textContent='Skriv ett meddelande innan du skickar.';input?.focus();return;}
+ if(message.length>5000){msg.textContent='Meddelandet får vara högst 5 000 tecken.';return;}
+ button.disabled=true;msg.textContent='Skickar…';
+ try{
+  const {error}=await supabaseClient.from('feedback_messages').insert({user_id:currentProfile.id,message});
+  if(error)throw error;
+  input.value='';msg.textContent='Tack! Din feedback har skickats till administratören.';
+ }catch(error){
+  console.error('Kunde inte skicka feedback:',error);
+  msg.textContent=error?.code==='42P01'||error?.code==='PGRST205'?'Feedbackfunktionen behöver aktiveras av administratören i databasen.':'Kunde inte skicka feedback just nu. Försök igen.';
+ }finally{button.disabled=false;}
+}
+async function loadFeedbackInbox(){
+ const host=document.getElementById('feedbackInbox');
+ if(!host||currentProfile?.role!=='admin')return;
+ host.innerHTML='<p class="tiny">Hämtar meddelanden…</p>';
+ try{
+  const {data:items,error}=await supabaseClient.from('feedback_messages').select('id,user_id,message,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!items?.length){host.innerHTML='<p class="tiny">Ingen feedback har skickats ännu.</p>';return;}
+  const userIds=[...new Set(items.map(x=>x.user_id).filter(Boolean))];
+  const {data:profiles,error:profileError}=userIds.length?await supabaseClient.from('profiles').select('id,display_name,username').in('id',userIds):{data:[],error:null};
+  if(profileError)console.warn('Kunde inte hämta avsändarnamn:',profileError);
+  const names=new Map((profiles||[]).map(x=>[x.id,x.display_name||x.username||'Deltagare']));
+  host.innerHTML=items.map(item=>{
+   const date=new Date(item.created_at);
+   const stamp=Number.isNaN(date.getTime())?'Okänt datum':date.toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'});
+   return `<article class="feedback-item"><div class="feedback-meta"><strong>${escapeHtml(names.get(item.user_id)||'Deltagare')}</strong><span>${escapeHtml(stamp)}</span></div><p class="feedback-message">${escapeHtml(item.message||'')}</p></article>`;
+  }).join('');
+ }catch(error){
+  console.error('Kunde inte läsa feedback:',error);
+  host.innerHTML='<p class="tiny">Kunde inte hämta feedback. Kontrollera att SQL-installationen är genomförd.</p>';
+ }
+}
+
 async function logout(){closeSettings();await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;document.getElementById('appView').classList.add('hide');document.getElementById('loginView').classList.remove('hide');document.getElementById('userLabel').textContent='';document.getElementById('loginMsg').textContent='Du behöver ingen extern e-postadress.';}
 async function createPlayerAccount(){
   const username=document.getElementById('newUsername').value.trim().toLowerCase();
@@ -856,7 +900,7 @@ function renderHistory(){
 function toggleMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');const open=!menu.classList.contains('open');menu.classList.toggle('open',open);backdrop.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);menu.setAttribute('aria-hidden',String(!open));trigger.setAttribute('aria-expanded',String(open));}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMainMenu();});
 function closeMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');if(!menu)return;menu.classList.remove('open');backdrop.classList.remove('open');document.body.classList.remove('menu-open');menu.setAttribute('aria-hidden','true');trigger?.setAttribute('aria-expanded','false');}
-function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Hem',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Hem';if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
+function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Hem',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Hem';if(name==='admin'&&currentProfile?.role==='admin'){loadAdminResults();loadFeedbackInbox();}if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
 let adminScorerOptionsByMatch=new Map();
 let adminGoalEventsByMatch=new Map();

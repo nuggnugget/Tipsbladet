@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tipsbladet – privat fotbollstävling</title>
+<title>Tipsbladet - Det Jävligt Stora Premier League Tipset</title>
 <style>
 
 :root{
@@ -99,11 +99,27 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 @media(max-width:760px){.reveal-table{min-width:610px}}
 
 .admin-result-row{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}.admin-result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}.admin-score-input{width:62px!important;text-align:center;padding:8px!important;font-weight:900}.admin-goal-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;margin:8px 0}.admin-goal-row input,.admin-goal-row select{padding:9px}.own-goal-toggle{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}.admin-result-actions{display:flex;justify-content:flex-end}.admin-result-row button{padding:8px 11px;font-size:11px}.admin-result-row .save-result{background:var(--green);color:white}.admin-result-row .add-goal{background:#eaf2ed;color:#17583e}@media(max-width:600px){.admin-goal-row{grid-template-columns:1fr 1fr}.admin-goal-row .own-goal-toggle{grid-column:auto}}
+
+.final-intro{border:1px solid #dce5df;background:linear-gradient(135deg,#f8fbf8,#eef5f0);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.final-intro h2{margin:0 0 7px}.final-intro p{margin:5px 0;color:#52635b;font-size:13px}
+.final-status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#e4f2e9;color:#176b4b;padding:6px 10px;font-size:10px;font-weight:900;letter-spacing:.07em;margin-bottom:9px}
+.final-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.final-player{background:#fff;border:1px solid #e3e8e7;border-radius:15px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.final-player h3{margin:0 0 11px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.final-player h3 span{font-size:10px;color:#71808a;font-weight:700;letter-spacing:.06em}
+.final-table{width:100%;border-collapse:collapse;font-size:12px}
+.final-table td{padding:5px 4px;border-bottom:1px solid #edf0ee}
+.final-table tr:last-child td{border-bottom:0}
+.final-table td:first-child{width:34px;color:#71808a;font-weight:850;font-variant-numeric:tabular-nums}
+.final-table td:last-child{text-align:right;color:#71808a;font-size:10px}
+.final-rules{margin-top:18px}.final-rules h3{margin:0 0 9px}.final-rules ul{margin:0;padding-left:19px;color:#52635b;font-size:13px}
+@media(max-width:760px){.final-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">TIPSBLADET<small>DEN PRIVATA PREMIER LEAGUE-TÄVLINGEN</small></div><div style="display:flex;align-items:center;gap:12px"><span class="pill">SÄSONG 2026/27</span><span id="userLabel" class="user"></span><button id="logout" class="logout hide" onclick="logout()">Logga ut</button></div></header>
+<header class="top"><div class="brand">TIPSBLADET<small>DET JÄVLIGT STORA PREMIER LEAGUE TIPSET</small></div><div style="display:flex;align-items:center;gap:12px"><span class="pill">SÄSONG 2026/27</span><span id="userLabel" class="user"></span><button id="logout" class="logout hide" onclick="logout()">Logga ut</button></div></header>
 <main class="wrap">
 <div class="notice"><strong>INLOGGNING:</strong> Konton och matchtips hanteras via Supabase. Dina tips är privata fram till första avspark. Saknade tips blir automatiskt 0–0.</div>
 <section id="loginView" class="login">
@@ -114,7 +130,7 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 </section>
 <section id="appView" class="hide">
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
-<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
+<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
 <section id="tab-home">
 <div class="stats">
 <div class="stat"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span></div>
@@ -134,6 +150,27 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 <div class="card"><div class="bar"><div><h2>Lämna dina tips · <span id="tipsGameweekLabel">kommande omgång</span></h2><div class="muted" style="font-size:12px">Ange resultat i formatet hemmamål–bortamål.</div></div><span class="tag" id="tipsMatchCount">10 MATCHER</span></div><div id="tipFixtures"></div><div class="card" style="background:#f6f8f4;margin-top:14px;box-shadow:none"><h3>Match of the GW – målskytt</h3><div id="scorerMatch" class="muted" style="font-size:12px"></div><label class="field" for="scorerPick">Din målskyttsgissning</label><select id="scorerPick"><option value="">Välj målskytt från listan</option></select><p class="tiny">Listan innehåller spelarna från båda lagen i den förutbestämda Match of the GW.</p></div><button class="primary" onclick="saveTips()">Spara mina tips</button><p id="saveMsg" class="tiny"></p></div>
 </section>
 <section id="tab-table" class="hide"><div class="card"><h2>Aktuell ställning</h2><p class="muted" style="font-size:12px">Hämtas live från databasen · uppdateras när du öppnar sidan.</p><table class="table"><thead><tr><th>#</th><th>Deltagare</th><th>Match</th><th>GW-bonus</th><th>Målskytt</th><th>Totalt</th></tr></thead><tbody id="leaderboard"></tbody></table><div class="footer">Sluttabellstävlingen hålls separat och blandas inte med omgångspoängen.</div></div></section>
+<section id="tab-final" class="hide">
+<div class="final-intro">
+ <div class="final-status">● TÄVLINGEN AVGÖRS EFTER SÄSONGEN</div>
+ <h2>Det Jävligt Stora Sluttabellstipset</h2>
+ <p>Här ser du hur samtliga fem deltagare tror att Premier League-tabellen kommer att se ut när säsongen är färdigspelad.</p>
+ <p><strong>Inga löpande uppdateringar görs under säsongen.</strong> Gissningarna ligger fast och tävlingen räknas av först när Premier League har spelat klart.</p>
+</div>
+<div id="finalTables" class="final-grid"><div class="card">Hämtar deltagarnas sluttabeller…</div></div>
+<div class="card final-rules">
+ <h3>Regler och poäng</h3>
+ <ul>
+  <li>Varje deltagare har placerat samtliga 20 Premier League-lag på en förutsagd slutplacering.</li>
+  <li><strong>5 poäng</strong> för varje lag på exakt rätt slutplacering.</li>
+  <li><strong>3 poäng</strong> om laget hamnar en placering från gissningen.</li>
+  <li><strong>1 poäng</strong> om laget hamnar två placeringar från gissningen.</li>
+  <li><strong>0 poäng</strong> om avvikelsen är större än två placeringar.</li>
+  <li>Poängen summeras för alla 20 lag när ligasäsongen är färdigspelad. Den med högst totalpoäng vinner sluttabellstävlingen.</li>
+ </ul>
+ <p class="tiny" style="margin-top:10px">Sluttabellstävlingen är separat från den vanliga matchtävlingen och påverkar inte dess poängställning.</p>
+</div>
+</section>
 <section id="tab-admin" class="hide">
 <div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
 <div class="card" style="grid-column:1/-1"><h2>Registrera matchresultat</h2><p class="muted" style="font-size:13px">Här visas matcher vars avspark har passerat. Fyll i slutresultatet för alla matcher. Målskyttar registreras endast för Match of the GW.</p><div id="adminResultsList" class="admin-fixture-list">Laddar spelade matcher…</div><p id="adminResultsMsg" class="tiny" aria-live="polite"></p></div>
@@ -305,7 +342,34 @@ async function loadLeaderboard(){
   }
 }
 
-function showTab(name,btn){['home','tips','table','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();}
+async function loadFinalTables(){
+ const host=document.getElementById('finalTables');
+ if(!host||!currentProfile)return;
+ host.innerHTML='<div class="card">Hämtar deltagarnas sluttabeller…</div>';
+ try{
+  const [predictionsResult,teamsResult,profilesResult]=await Promise.all([
+   supabaseClient.from('final_table_predictions').select('user_id,team_id,predicted_position'),
+   supabaseClient.from('teams').select('id,name'),
+   supabaseClient.from('profiles').select('id,display_name').eq('is_competitor',true)
+  ]);
+  const failed=[predictionsResult,teamsResult,profilesResult].find(r=>r.error);
+  if(failed)throw failed.error;
+  const teamNames=new Map((teamsResult.data||[]).map(t=>[t.id,t.name]));
+  const participants=profilesResult.data||[];
+  const predictions=predictionsResult.data||[];
+  if(!participants.length||!predictions.length){host.innerHTML='<div class="card">Kunde inte hitta några registrerade sluttabellstips.</div>';return;}
+  host.innerHTML=participants.map(person=>{
+   const rows=predictions.filter(x=>x.user_id===person.id).sort((a,b)=>a.predicted_position-b.predicted_position);
+   const tableRows=rows.map(row=>`<tr><td>${row.predicted_position}</td><td>${escapeHtml(teamNames.get(row.team_id)||'Okänt lag')}</td><td>${row.predicted_position===1?'Mästare':row.predicted_position===20?'Sist':''}</td></tr>`).join('');
+   return `<article class="final-player"><h3>${escapeHtml(person.display_name||'Deltagare')}<span>${rows.length}/20 PLATSER</span></h3>${rows.length===20?`<table class="final-table"><tbody>${tableRows}</tbody></table>`:`<p class="tiny">Det finns ${rows.length} av 20 registrerade placeringar för den här deltagaren.</p>`}</article>`;
+  }).join('');
+ }catch(error){
+  console.error('Kunde inte läsa sluttabellstips:',error);
+  host.innerHTML='<div class="card">Kunde inte hämta sluttabellerna. Kontrollera databasbehörigheter och försök igen.</div>';
+ }
+}
+
+function showTab(name,btn){['home','tips','table','final','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();}
 let adminMatchesCache=[];
 async function loadAdminResults(){
  const host=document.getElementById('adminResultsList'); if(!host||currentProfile?.role!=='admin')return;

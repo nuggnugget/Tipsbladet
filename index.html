@@ -136,11 +136,174 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 .archive-placeholder{border:1px solid var(--line,#dfe5e1);border-radius:13px;padding:12px;background:white}.archive-item{border:1px solid var(--line,#dfe5e1);border-radius:13px;padding:10px;background:white;min-width:0}.archive-item img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:8px;margin-bottom:10px;background:#17232b}.archive-item strong{display:block;font-size:13px}.archive-item .tiny{margin:4px 0 9px}.archive-item a,.archive-read{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #263a43;border-radius:8px;padding:8px 10px;color:#17232b;font-size:12px;font-weight:800}.archive-feature .archive-cover{overflow:hidden;padding:0;position:relative}.archive-feature .archive-cover img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.archive-feature .archive-copy{min-width:0}
 .archive-placeholder .mini-cover{aspect-ratio:3/4;border-radius:8px;background:linear-gradient(145deg,#293943,#101820);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;letter-spacing:.08em;margin-bottom:10px}
 @media(max-width:600px){.archive-feature{grid-template-columns:100px 1fr;padding:12px;gap:12px}.submission-status{align-items:flex-start}}
+
+/* Tipsbladet responsive dark theme: enforced on every device */
+:root{
+ --night:#080d12;--night2:#111b24;--ink:#edf3f1;--muted:#a3b1b8;
+ --paper:#0b1117;--card:#141e27;--line:#2a3943;--green:#23845d;
+ --green2:#2b9b6c;--lime:#d9f36a;--gold:#e8b84a;--red:#e07878;
+ --shadow:0 14px 38px rgba(0,0,0,.22);
+ color-scheme:dark;
+}
+html{background:var(--paper);color-scheme:dark}
+body{background:var(--paper)!important;color:var(--ink)!important}
+.app{background:var(--paper)}
+.top{background:linear-gradient(115deg,#070c11,#13212b 72%,#123b2b);padding-top:max(18px,env(safe-area-inset-top))}
+.wrap{width:100%;max-width:1240px}
+.card,.login,.final-player,.archive-item,.archive-placeholder{
+ background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important
+}
+.notice{background:#332b18!important;border-color:#66552a!important;color:#f2dda0!important}
+input,select,textarea{
+ background:#0d151c!important;color:var(--ink)!important;border-color:#354651!important;
+ min-height:44px
+}
+input::placeholder{color:#81919a}
+input:focus,select:focus{border-color:var(--green2)!important;box-shadow:0 0 0 3px #23845d35!important}
+.field{color:#b7c4c9}
+.muted,.tiny,.footer{color:var(--muted)!important}
+nav{background:#17232c!important;border:1px solid #2a3943}
+nav button{color:#c0ccd1!important;min-height:42px}
+nav button.active{background:#286c50!important;color:#fff!important}
+.secondary,.tag,.reveal-pill{background:#1d3b30!important;color:#bce8ce!important}
+.stat,.history-person,.lock-message,.submission-status,.archive-placeholder{
+ background:#19252e!important;color:var(--ink)!important;border-color:var(--line)!important
+}
+.stat strong,.points,.history-person b,.history-points td:last-child{color:#9fe0bb!important}
+.stat span,.table th,.reveal-table th,.history-points th{color:#a1b0b6!important}
+.table th,.table td,.reveal-table th,.reveal-table td,.history-points th,.history-points td{
+ border-color:#2b3942!important;color:var(--ink)
+}
+.table tbody tr:first-child,.reveal-table .motgw-row td,.reveal-table .motgw-row td:first-child{
+ background:#24352b!important
+}
+.rank{background:#26362e!important;color:#d5f1df}
+.match{border-color:#2a3943!important}
+.team,.kickoff-meta strong{color:#e5eeeb!important}
+.team small,.kickoff-meta span{color:#a3b1b8!important}
+.score input{background:#0b141a!important;color:#fff!important;border-color:#40515b!important}
+.admin-fixture-row{border-color:#2a3943!important}
+.admin-fixture-row strong{color:#bac7cc!important}
+.final-intro{background:linear-gradient(135deg,#182a24,#17232b)!important;border-color:#30463b!important}
+.final-intro p,.final-rules ul{color:#c0ceca!important}
+.final-status{background:#1d3b30!important;color:#bce8ce!important}
+.final-table td{border-color:#2b3942!important;color:var(--ink)}
+.final-table td:first-child,.final-table td:last-child{color:#a8b7bd!important}
+.tip-validation{background:#332b18!important;border-color:#66552a!important;color:#f2dda0!important}
+.tip-validation.ok{background:#183629!important;border-color:#2d6547!important;color:#bce8ce!important}
+.archive-feature{background:linear-gradient(135deg,#101b23,#1a342b)!important}
+.archive-empty{border-color:#40515b!important;color:var(--muted)!important}
+.archive-item a,.archive-read{background:#20372d!important;color:#d7f0e0!important;border-color:#42634f!important}
+.archive-placeholder .mini-cover{background:linear-gradient(145deg,#293943,#101820)}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+ outline:2px solid var(--lime);outline-offset:2px
+}
+img{max-width:100%}
+@media(max-width:760px){
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ .top{padding:15px 14px;gap:10px;align-items:flex-start}
+ .brand{font-size:21px}
+ .brand small{font-size:8px;letter-spacing:.13em}
+ .top>div:last-child{gap:7px!important;flex-wrap:wrap;justify-content:flex-end}
+ .pill{font-size:9px;padding:6px 8px}
+ .wrap{padding:14px 12px calc(34px + env(safe-area-inset-bottom))}
+ .bar{align-items:flex-start;flex-wrap:wrap}
+ .bar .tag{margin-top:5px}
+ nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px;padding:6px}
+ nav button{padding:10px 8px;font-size:12px;min-height:44px}
+ .grid,.final-grid{grid-template-columns:minmax(0,1fr)!important}
+ .card{padding:15px!important;border-radius:16px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .stat{padding:10px 8px}
+ .stat strong{font-size:clamp(18px,5vw,23px)}
+ .stat span{font-size:8px;letter-spacing:.05em}
+ .match{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);gap:5px;padding:12px 0}
+ .team{font-size:12px;overflow-wrap:anywhere}
+ .team small{font-size:8px}
+ .kickoff-meta strong{font-size:10px}
+ .kickoff-meta span{font-size:9px;white-space:normal}
+ .score input{min-height:44px;padding:8px 2px!important}
+ .admin-result-head{align-items:flex-start;flex-wrap:wrap}
+ .admin-goal-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ .admin-goal-row input,.admin-goal-row select{min-width:0;width:100%}
+ .admin-goal-row .own-goal-toggle{grid-column:1/-1;min-height:36px}
+ .history-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .history-person:last-child{grid-column:1/-1}
+ .archive-feature{grid-template-columns:92px minmax(0,1fr)!important;padding:11px!important;gap:11px!important}
+ .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .archive-item{padding:8px}
+ .archive-item a,.archive-read{min-height:40px}
+ .submission-status{align-items:flex-start;flex-wrap:wrap}
+ .login{margin:22px auto;padding:21px!important}
+ /* Wide scoring/history tables remain readable via horizontal scrolling */
+ .reveal-table-wrap,.history-points-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .reveal-table,.history-points{min-width:600px}
+ .table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:380px){
+ .brand{font-size:18px}
+ .pill{font-size:8px}
+ .match{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:3px}
+ .team{font-size:11px}
+ .archive-feature{grid-template-columns:78px minmax(0,1fr)!important}
+}
+@media(min-width:761px){
+ .wrap{padding-left:24px;padding-right:24px}
+ nav{position:relative}
+ .card{min-width:0}
+ .grid>*{min-width:0}
+}
+
+
+/* Tema-väljare och komplett ljust läge */
+.theme-control{display:flex;align-items:center;gap:8px;color:#dce7e2;font-size:11px;font-weight:800;white-space:nowrap}
+.theme-switch{position:relative;width:54px;height:30px;padding:0;border:1px solid #71818a;border-radius:999px;background:#263944;display:inline-flex;align-items:center;justify-content:flex-start;box-shadow:inset 0 1px 3px #0005;transition:background .2s ease}
+.theme-switch .knob{width:22px;height:22px;margin:3px;border-radius:50%;background:#d9f36a;display:grid;place-items:center;color:#14231d;font-size:12px;transition:transform .2s ease;box-shadow:0 1px 4px #0005}
+.theme-switch[aria-checked="true"]{background:#e8ece9;border-color:#c5cfca;justify-content:flex-end}
+.theme-switch[aria-checked="true"] .knob{background:#f0c85a;color:#27323a}
+.theme-control .theme-label{min-width:34px}
+@media(max-width:760px){.top{align-items:center!important}.top-tools{gap:7px!important}.theme-control{gap:5px;font-size:10px}.theme-switch{width:48px;height:28px}.theme-switch .knob{width:20px;height:20px}.top .pill{display:none}}
+html[data-theme="light"]{color-scheme:light;--night:#101820;--night2:#17232d;--ink:#18232b;--muted:#71808a;--paper:#f3f5f4;--card:#fff;--line:#e3e8e7;--green:#176b4b;--green2:#23845d;--lime:#d9f36a;--gold:#e8b84a;--red:#b94e4e;--shadow:0 14px 38px rgba(18,35,31,.07)}
+html[data-theme="light"],html[data-theme="light"] body,html[data-theme="light"] .app{background:var(--paper)!important;color:var(--ink)!important}
+html[data-theme="light"] .card,html[data-theme="light"] .login,html[data-theme="light"] .final-player,html[data-theme="light"] .archive-item,html[data-theme="light"] .archive-placeholder{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme="light"] .notice{background:#fff6dc!important;border-color:#eadba9!important;color:#65501a!important}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fbfcfb!important;color:var(--ink)!important;border-color:#dce4e1!important}
+html[data-theme="light"] .field{color:#52616a!important}
+html[data-theme="light"] .muted,html[data-theme="light"] .tiny,html[data-theme="light"] .footer{color:var(--muted)!important}
+html[data-theme="light"] nav{background:#e8edeb!important;border-color:#e8edeb!important}
+html[data-theme="light"] nav button{color:#56636a!important}
+html[data-theme="light"] nav button.active{background:var(--night)!important;color:white!important}
+html[data-theme="light"] .secondary,html[data-theme="light"] .tag,html[data-theme="light"] .reveal-pill{background:#eaf2ed!important;color:#17583e!important}
+html[data-theme="light"] .stat,html[data-theme="light"] .history-person,html[data-theme="light"] .lock-message,html[data-theme="light"] .submission-status,html[data-theme="light"] .archive-placeholder{background:#f4f7f5!important;color:var(--ink)!important;border-color:#e5ebe7!important}
+html[data-theme="light"] .stat strong,html[data-theme="light"] .points,html[data-theme="light"] .history-person b,html[data-theme="light"] .history-points td:last-child{color:#155c40!important}
+html[data-theme="light"] .stat span,html[data-theme="light"] .table th,html[data-theme="light"] .reveal-table th,html[data-theme="light"] .history-points th{color:#84918b!important}
+html[data-theme="light"] .table th,html[data-theme="light"] .table td,html[data-theme="light"] .reveal-table th,html[data-theme="light"] .reveal-table td,html[data-theme="light"] .history-points th,html[data-theme="light"] .history-points td{border-color:var(--line)!important;color:var(--ink)!important}
+html[data-theme="light"] .table tbody tr:first-child,html[data-theme="light"] .reveal-table .motgw-row td,html[data-theme="light"] .reveal-table .motgw-row td:first-child{background:#f4f8e9!important}
+html[data-theme="light"] .rank{background:#edf2eb!important;color:var(--ink)!important}
+html[data-theme="light"] .match,html[data-theme="light"] .admin-fixture-row{border-color:#e6e9e6!important}
+html[data-theme="light"] .team,html[data-theme="light"] .kickoff-meta strong{color:#24333a!important}
+html[data-theme="light"] .team small,html[data-theme="light"] .kickoff-meta span{color:#829087!important}
+html[data-theme="light"] .score input{background:#f6f8f7!important;color:var(--ink)!important;border-color:#dce4e1!important}
+html[data-theme="light"] .admin-fixture-row strong{color:#52636b!important}
+html[data-theme="light"] .final-intro{background:linear-gradient(135deg,#f8fbf8,#eef5f0)!important;border-color:#dce5df!important}
+html[data-theme="light"] .final-intro p,html[data-theme="light"] .final-rules ul{color:#52635b!important}
+html[data-theme="light"] .final-status{background:#e4f2e9!important;color:#176b4b!important}
+html[data-theme="light"] .final-table td{border-color:#edf0ee!important;color:var(--ink)!important}
+html[data-theme="light"] .final-table td:first-child,html[data-theme="light"] .final-table td:last-child{color:#71808a!important}
+html[data-theme="light"] .tip-validation{background:#fff7e8!important;border-color:#f0dfbd!important;color:#76551d!important}
+html[data-theme="light"] .tip-validation.ok{background:#edf7ef!important;border-color:#cfe6d3!important;color:#28633a!important}
+html[data-theme="light"] .archive-feature{background:linear-gradient(135deg,#17232b,#34434a)!important}
+html[data-theme="light"] .archive-empty{border-color:#cbd4ce!important;color:var(--muted)!important}
+html[data-theme="light"] .archive-item a,html[data-theme="light"] .archive-read{background:#eaf2ed!important;color:#17583e!important;border-color:#263a43!important}
+html[data-theme="light"] .archive-placeholder .mini-cover{background:linear-gradient(145deg,#293943,#101820)!important}
+html[data-theme="light"] .theme-control{color:#eaf2ed}
+
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">TIPSBLADET<small>DET JÄVLIGT STORA PREMIER LEAGUE TIPSET</small></div><div style="display:flex;align-items:center;gap:12px"><span class="pill">SÄSONG 2026/27</span><span id="userLabel" class="user"></span><button id="logout" class="logout hide" onclick="logout()">Logga ut</button></div></header>
+<header class="top"><div class="brand">TIPSBLADET<small>DET JÄVLIGT STORA PREMIER LEAGUE TIPSET</small></div><div class="top-tools" style="display:flex;align-items:center;gap:12px"><span class="pill">SÄSONG 2026/27</span><div class="theme-control"><span class="theme-label" id="themeLabel">Mörkt</span><button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Växla mellan mörkt och ljust läge" onclick="toggleTheme()"><span class="knob" id="themeKnob" aria-hidden="true">☾</span></button></div><span id="userLabel" class="user"></span><button id="logout" class="logout hide" onclick="logout()">Logga ut</button></div></header>
 <main class="wrap">
 <div class="notice"><strong>INLOGGNING:</strong> Konton och matchtips hanteras via Supabase. Dina tips är privata fram till första avspark. Saknade tips blir automatiskt 0–0.</div>
 <section id="loginView" class="login">
@@ -226,6 +389,21 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 </section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+function applyTheme(theme){
+ const selected=theme==='light'?'light':'dark';
+ document.documentElement.setAttribute('data-theme',selected);
+ const control=document.getElementById('themeSwitch');
+ const label=document.getElementById('themeLabel');
+ const knob=document.getElementById('themeKnob');
+ if(control){control.setAttribute('aria-checked',selected==='light'?'true':'false');control.setAttribute('aria-label',selected==='light'?'Byt till mörkt läge':'Byt till ljust läge');}
+ if(label)label.textContent=selected==='light'?'Ljust':'Mörkt';
+ if(knob)knob.textContent=selected==='light'?'☀':'☾';
+ try{localStorage.setItem('tipsbladet-theme',selected);}catch(e){}
+}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
+(function initTheme(){let saved='dark';try{saved=localStorage.getItem('tipsbladet-theme')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',saved==='light'?'light':'dark');})();
+</script>
 <script>
 const SUPABASE_URL = "https://umvgjpzzywlwfdkrmqwg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_o0dhyket9pQ343-hlt1lTQ_GJlWzyaI";

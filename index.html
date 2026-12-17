@@ -104,7 +104,7 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 <div class="app">
 <header class="top"><div class="brand">TIPSBLADET<small>DEN PRIVATA PREMIER LEAGUE-TÄVLINGEN</small></div><div style="display:flex;align-items:center;gap:12px"><span class="pill">SÄSONG 2026/27</span><span id="userLabel" class="user"></span><button id="logout" class="logout hide" onclick="logout()">Logga ut</button></div></header>
 <main class="wrap">
-<div class="notice"><strong>INLOGGNING:</strong> Konton och matchtips hanteras via Supabase. Dina tips är privata fram till att omgången låsts och samtliga fem har lämnat in.</div>
+<div class="notice"><strong>INLOGGNING:</strong> Konton och matchtips hanteras via Supabase. Dina tips är privata fram till första avspark. Saknade tips blir automatiskt 0–0.</div>
 <section id="loginView" class="login">
 <div class="tag">PRIVAT TÄVLING</div><h1 style="margin-top:14px">Välkommen till Tipsbladet.</h1><p class="muted">Logga in med ditt personliga användarnamn och lösenord.</p>
 <label class="field" for="username">Användarnamn</label><input id="username" autocomplete="username" placeholder="Ditt användarnamn">
@@ -122,11 +122,11 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 </div>
 <div class="card reveal-card" id="publicTipsCard">
   <div class="bar"><div><h2>Så har alla tippat</h2><div class="muted" id="publicTipsSub" style="font-size:12px">Gissningarna publiceras automatiskt när omgången är låst.</div></div><span class="tag" id="publicTipsStatus">TIPSEN ÄR DOLDA</span></div>
-  <div id="publicTipsBody"><div class="muted" style="font-size:13px">Före första avspark ser varje deltagare bara sina egna gissningar. När alla fem har lämnat in och första matchen startar visas hela sammanställningen här.</div></div>
+  <div id="publicTipsBody"><div class="muted" style="font-size:13px">Före första avspark ser varje deltagare bara sina egna gissningar. Efter första avspark visas hela sammanställningen. Saknade matchresultat blir 0–0 och målskyttstipset lämnas tomt.</div></div>
 </div>
 <div class="grid">
 <div class="card"><div class="bar"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div></div><span class="tag" id="gwLockBadge">ÖPPEN</span></div><div id="homeFixtures"></div><button class="secondary" style="margin-top:14px" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button></div>
-<div class="card"><h2>Din tävling</h2><p class="muted" style="font-size:13px">Du kan lämna resultat för samtliga matcher. Match of the GW ger dubbla resultatpoäng och möjlighet att tippa målskytt.</p><div style="background:#f4f7f2;border-radius:12px;padding:13px;margin-top:14px"><div class="star">★ MATCH OF THE GW</div><strong id="motgw"></strong><p class="tiny">Utvald match hämtas från tävlingsadministratören.</p></div><div class="footer">Tipsen publiceras automatiskt efter första avspark, när alla fem har lämnat in.</div></div>
+<div class="card"><h2>Din tävling</h2><p class="muted" style="font-size:13px">Du kan lämna resultat för samtliga matcher. Match of the GW ger dubbla resultatpoäng och möjlighet att tippa målskytt.</p><div style="background:#f4f7f2;border-radius:12px;padding:13px;margin-top:14px"><div class="star">★ MATCH OF THE GW</div><strong id="motgw"></strong><p class="tiny">Utvald match hämtas från tävlingsadministratören.</p></div><div class="footer">Tipsen publiceras automatiskt efter första avspark. Saknade matchtips blir 0–0.</div></div>
 </div>
 </section>
 <section id="tab-tips" class="hide">
@@ -194,6 +194,12 @@ async function loadTipData(){
   firstKickoffAt=Math.min(...selected.matches.map(m=>Date.parse(m.kickoff_at)));
   roundLocked=Date.now()>=firstKickoffAt;
   const ids=selected.matches.map(m=>m.id), mot=selected.matches.find(m=>m.match_of_gw);
+  // När första matchen startat skapar servern 0-0 som standard för alla
+  // saknade matchtips. Befintliga tips och målskyttsval lämnas orörda.
+  if(roundLocked){
+    const {error:finalizeError}=await supabaseClient.rpc('finalize_gameweek_predictions',{p_gameweek_id:gameweekId});
+    if(finalizeError) throw finalizeError;
+  }
   const [ownResult,scorerResult]=await Promise.all([
     supabaseClient.from('predictions').select('match_id,predicted_home,predicted_away,goalscorer_pick,manual_goalscorer_pick').eq('user_id',currentProfile.id).in('match_id',ids),
     mot ? supabaseClient.from('goalscorer_options').select('player_name,team_id,sort_order').eq('match_id',mot.id).eq('is_active',true).order('sort_order') : Promise.resolve({data:[],error:null})
@@ -211,7 +217,7 @@ async function loadTipData(){
     if(allResult.error) throw allResult.error;
     if(profilesResult.error) throw profilesResult.error;
     allRoundPredictions=allResult.data||[]; competitorProfiles=profilesResult.data||[];
-    roundReleased=competitorProfiles.length===5 && allRoundPredictions.length===selected.matches.length*5;
+    roundReleased=competitorProfiles.length===5 && allRoundPredictions.length>=selected.matches.length*5;
   }
   document.getElementById('statGameweek').textContent=roundNumber;
   document.getElementById('statMatches').textContent=roundMatches.length;
@@ -310,9 +316,9 @@ function renderPublicTips(){
   document.getElementById('firstKickoffAdmin').textContent=firstKickoffDisplay.date+' kl. '+firstKickoffDisplay.time+' (svensk tid)';
   const deadline=document.getElementById('adminDeadline');if(deadline)deadline.value=stockholmDateTimeInput(firstKickoffIso);
   const adminSchedule=document.getElementById('adminFixtureSchedule');if(adminSchedule)adminSchedule.innerHTML=chronologicalFixtures().map(({match:m})=>{const k=fmtKickoff(m.kickoff_utc);return `<div class="admin-fixture-row"><span>${escapeHtml(m.home)} – ${escapeHtml(m.away)}${m.match_of_gw?' <b>★ Match of the GW</b>':''}</span><strong>${k.date} · ${k.time}</strong></div>`}).join('');
-  if(!locked){status.textContent='TIPSEN ÄR DOLDA';sub.textContent='Dina tips sparas privat i databasen · låses '+fmtSwedish(firstKickoffIso)+' svensk tid';body.innerHTML='<div class="lock-message">Varje deltagare kan bara se sina egna gissningar. Hela sammanställningen öppnas automatiskt efter första avspark – men bara när samtliga fem har lämnat in.</div>';return;}
-  if(!roundReleased){status.textContent='LÅST · EJ KOMPLETT';sub.textContent='Omgången har låsts vid första avspark';body.innerHTML='<div class="lock-message">Omgången är låst. Sammanställningen publiceras när alla fem har lämnat in samtliga matchtips. Saknade tips kan inte kompletteras efter avspark.</div>';return;}
-  status.textContent='ALLA TIPS OFFENTLIGA';sub.textContent='Alla fem lämnade in · hela omgången är låst';
+  if(!locked){status.textContent='TIPSEN ÄR DOLDA';sub.textContent='Dina tips sparas privat i databasen · låses '+fmtSwedish(firstKickoffIso)+' svensk tid';body.innerHTML='<div class="lock-message">Varje deltagare kan bara se sina egna gissningar. Hela sammanställningen öppnas automatiskt efter första avspark. Saknade matchtips blir 0–0 och saknat målskyttstips lämnas tomt.</div>';return;}
+  if(!roundReleased){status.textContent='LÅST';sub.textContent='Omgången har låsts vid första avspark';body.innerHTML='<div class="lock-message">Omgången är låst. Standardtips 0–0 används för saknade matchresultat och målskyttstipset lämnas tomt.</div>';return;}
+  status.textContent='ALLA TIPS OFFENTLIGA';sub.textContent='Hela omgången är låst · saknade matchtips har automatiskt blivit 0–0';
   const nameById=new Map(competitorProfiles.map(p=>[p.id,p.display_name]));
   const head='<thead><tr><th>Match</th>'+PARTICIPANTS.map(p=>`<th>${p}</th>`).join('')+'</tr></thead>';
   const rows=chronologicalFixtures().map(({match:m})=>{
@@ -320,7 +326,7 @@ function renderPublicTips(){
     const cells=PARTICIPANTS.map(name=>{
       const profile=competitorProfiles.find(p=>p.display_name===name);
       const tip=allRoundPredictions.find(p=>p.match_id===m.db_match_id && p.user_id===profile?.id);
-      const score=tip?`${tip.predicted_home}–${tip.predicted_away}`:'–';
+      const score=tip?`${tip.predicted_home}–${tip.predicted_away}`:'0–0';
       return `<td><span class="reveal-pill">${escapeHtml(score)}</span>${scorer&&tip?.goalscorer_pick?`<div class="reveal-scorers">${escapeHtml(tip.goalscorer_pick)}</div>`:''}</td>`;
     }).join('');
     return `<tr class="${scorer?'motgw-row':''}"><td>${scorer?'★ ':''}${escapeHtml(m.home)} – ${escapeHtml(m.away)}${scorer?'<div class="reveal-scorers">Match of the GW · målskyttstips under resultatet</div>':''}</td>${cells}</tr>`;

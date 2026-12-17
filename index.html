@@ -304,6 +304,7 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 /* Settings and gameweek countdown */
 .stat-next-round{position:relative}.stat-next-round .stat-countdown{display:flex;align-items:baseline;gap:4px;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}.stat-next-round .stat-countdown b{font-size:13px;line-height:1;color:var(--lime);font-weight:850}.stat-next-round .stat-countdown i{font-size:9px;color:var(--muted);font-style:normal;margin-right:3px}.stat-next-round small{display:block;font-size:9px;color:var(--muted);margin-top:5px;line-height:1.25}.stat-next-round>strong{display:block}
 
+.settings-logout{display:flex;justify-content:flex-end;padding-top:16px;margin-top:8px;border-top:1px solid var(--line)}
 .settings-trigger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #52666c;border-radius:12px;background:transparent;color:inherit;font-size:21px;cursor:pointer}
 .settings-overlay{position:fixed;inset:0;z-index:1000;background:#071117b8;display:flex;align-items:center;justify-content:center;padding:18px}
 .settings-panel{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 80px #0005}
@@ -318,7 +319,7 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">TIPSBLADET<small>DET JÄVLIGT STORA PREMIER LEAGUE TIPSET</small></div><div class="top-tools" style="display:flex;align-items:center;gap:10px"><span class="pill">SÄSONG 2026/27</span><button type="button" class="settings-trigger" id="settingsTrigger" aria-label="Inställningar" title="Inställningar" onclick="openSettings()">⚙</button><span id="userLabel" class="user"></span><button id="logout" class="logout hide" onclick="logout()">Logga ut</button></div></header>
+<header class="top"><div class="brand">TIPSBLADET<small>DET JÄVLIGT STORA PREMIER LEAGUE TIPSET</small></div><div class="top-tools" style="display:flex;align-items:center;gap:10px"><span class="pill">SÄSONG 2026/27</span><button type="button" class="settings-trigger" id="settingsTrigger" aria-label="Inställningar" title="Inställningar" onclick="openSettings()">⚙</button><span id="userLabel" class="user"></span></div></header>
 <main class="wrap">
 <div class="notice"><strong>INLOGGNING:</strong> Konton och matchtips hanteras via Supabase. Dina tips är privata fram till första avspark. Saknade tips blir automatiskt 0–0.</div>
 <section id="loginView" class="login">
@@ -403,7 +404,7 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <label class="field" for="newAccountPassword">Nytt lösenord</label><div class="password-wrap"><input id="newAccountPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newAccountPassword',this)">◉</button></div>
 <label class="field" for="confirmAccountPassword">Bekräfta nytt lösenord</label><div class="password-wrap"><input id="confirmAccountPassword" type="password" autocomplete="new-password" placeholder="Skriv det nya lösenordet igen"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('confirmAccountPassword',this)">◉</button></div>
 <button class="primary" id="changePasswordButton" onclick="changeOwnPassword()">Byt lösenord</button><p id="changePasswordMsg" class="tiny" role="status" aria-live="polite"></p>
-</div></div></div>
+</div><div class="settings-logout"><button id="logout" class="logout" type="button" onclick="logout()">Logga ut</button></div></div></div>
 <section id="tab-admin" class="hide">
 <div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newPassword',this)">◉</button></div><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
 <div class="card" style="grid-column:1/-1"><h2>Registrera matchresultat</h2><p class="muted" style="font-size:13px">Här visas matcher vars avspark har passerat. Fyll i slutresultatet för alla matcher. Målskyttar registreras endast för Match of the GW.</p><div id="adminResultsList" class="admin-fixture-list">Laddar spelade matcher…</div><p id="adminResultsMsg" class="tiny" aria-live="polite"></p></div>
@@ -451,21 +452,20 @@ let roundReleased = false;
 let firstKickoffAt = null;
 let gameweekId = null;
 function updateGameweekCountdown(){
- const title=document.getElementById('countdownTitle');if(!title)return;
  const deadline=document.getElementById('countdownDeadline');
  const ids=['countDays','countHours','countMinutes','countSeconds'];
+ if(!deadline)return;
  if(!firstKickoffAt||!Number.isFinite(firstKickoffAt)){
-  title.textContent='AVSPARK OM';deadline.textContent='Deadline: avsparkstid kunde inte hämtas.';return;
+  deadline.textContent='Deadline: avsparkstid kunde inte hämtas.';
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='–';});
+  return;
  }
- const target=new Date(firstKickoffAt),now=Date.now(),remaining=Math.max(0,firstKickoffAt-now);
- round.textContent='OMGÅNG '+(roundNumber??'–');
- deadline.textContent='Deadline för att lämna tips: '+target.toLocaleString('sv-SE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'} )+'.';
- if(remaining<=0){title.textContent='OMGÅNGEN HAR STARTAT';document.getElementById('countdownSubtitle').textContent='Inlämningen är stängd';document.getElementById('countdownUnits').classList.add('hide');return;}
- document.getElementById('countdownUnits').classList.remove('hide');
- document.getElementById('countdownSubtitle').textContent='Tipsen låses vid första avspark';
- title.textContent='AVSPARK OM';
+ const target=new Date(firstKickoffAt),remaining=Math.max(0,firstKickoffAt-Date.now());
+ deadline.textContent='Deadline: '+target.toLocaleString('sv-SE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
  const total=Math.floor(remaining/1000),values=[Math.floor(total/86400),Math.floor(total%86400/3600),Math.floor(total%3600/60),total%60];
- ids.forEach((id,i)=>document.getElementById(id).textContent=String(values[i]).padStart(2,'0'));
+ ids.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=String(values[i]).padStart(2,'0');});
+ const card=document.querySelector('.stat-next-round');
+ if(card){const label=card.querySelector('span');if(label)label.textContent=remaining>0?'NÄSTA OMGÅNG':'OMGÅNGEN HAR STARTAT';}
 }
 setInterval(updateGameweekCountdown,1000);
 function isLocked(){return roundLocked;}
@@ -621,11 +621,11 @@ async function login(){
   currentProfile=profileData;currentUser=profileData.display_name;Object.keys(tipState).forEach(k=>delete tipState[k]);
   document.getElementById('loginView').classList.add('hide');document.getElementById('appView').classList.remove('hide');
   document.getElementById('welcome').textContent='Hej, '+currentUser+'!';
-  document.getElementById('userLabel').textContent=currentUser;document.getElementById('logout').classList.remove('hide');
+  document.getElementById('userLabel').textContent=currentUser;
   document.getElementById('adminTabButton').classList.toggle('hide',profileData.role!=='admin');
   button.disabled=false;try{await loadTipData();}catch(tipError){console.error('Kunde inte läsa omgångens tipsdata:',tipError);document.getElementById('saveMsg').textContent='Kunde inte läsa omgångens matcher från databasen: '+(tipError.message||tipError);}render();await loadLeaderboard();
 }
-async function logout(){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;document.getElementById('appView').classList.add('hide');document.getElementById('loginView').classList.remove('hide');document.getElementById('userLabel').textContent='';document.getElementById('logout').classList.add('hide');document.getElementById('loginMsg').textContent='Du behöver ingen extern e-postadress.';}
+async function logout(){closeSettings();await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;document.getElementById('appView').classList.add('hide');document.getElementById('loginView').classList.remove('hide');document.getElementById('userLabel').textContent='';document.getElementById('loginMsg').textContent='Du behöver ingen extern e-postadress.';}
 async function createPlayerAccount(){
   const username=document.getElementById('newUsername').value.trim().toLowerCase();
   const display_name=document.getElementById('newDisplayName').value.trim();

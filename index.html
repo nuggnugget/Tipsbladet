@@ -118,6 +118,24 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 
 .history-intro{border-top:3px solid var(--green)}.history-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0}.history-person{background:#f4f7f5;border:1px solid #e5ebe7;border-radius:12px;padding:11px;min-width:0}.history-person strong{display:block;font-size:12px}.history-person b{display:block;font-size:22px;color:#155c40;font-variant-numeric:tabular-nums}.history-person small{color:#71808a;font-size:10px}.history-match{border:1px solid var(--line);border-radius:14px;padding:14px;margin:11px 0}.history-match-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.history-score{font-size:22px;font-weight:950;letter-spacing:-.04em;white-space:nowrap}.history-points-wrap{overflow-x:auto}.history-points{width:100%;border-collapse:collapse;min-width:500px}.history-points th,.history-points td{padding:8px 9px;border-bottom:1px solid #edf0ef;text-align:left;font-size:12px}.history-points th{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#84918b}.history-points td:last-child{font-weight:900;color:#155c40}.history-mot{font-size:9px;color:#98721d;font-weight:950;letter-spacing:.08em}@media(max-width:760px){.history-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.history-person:last-child{grid-column:1/-1}}
 
+
+/* Tipsbladet improvements: submission status and newspaper archive */
+.submission-status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line,#dfe5e1);border-radius:14px;background:#f6f8f4;margin:0 0 16px}
+.submission-status strong{font-size:22px;letter-spacing:-.04em}
+.submission-status small{display:block;color:var(--muted,#66736d);font-size:12px;margin-top:3px}
+.submission-people{margin-top:10px;font-size:12px;color:var(--muted,#66736d)}
+.tip-validation{margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff7e8;border:1px solid #f0dfbd;color:#76551d;font-size:13px}
+.tip-validation.ok{background:#edf7ef;border-color:#cfe6d3;color:#28633a}
+.tip-validation ul{margin:7px 0 0 18px;padding:0}
+.archive-feature{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:18px;align-items:center;padding:18px;border-radius:16px;background:linear-gradient(135deg,#17232b,#34434a);color:white;margin-top:14px}
+.archive-cover{aspect-ratio:3/4;border:1px solid #ffffff35;border-radius:9px;background:linear-gradient(155deg,#b88c48,#1d2930 58%,#101820);display:flex;flex-direction:column;justify-content:space-between;padding:12px;color:white;box-shadow:0 10px 24px #0003}
+.archive-cover b{font-size:clamp(17px,3vw,25px);line-height:.95;letter-spacing:-.05em}
+.archive-cover span{font-size:9px;letter-spacing:.14em}
+.archive-empty{padding:18px;border:1px dashed #cbd4ce;border-radius:14px;color:var(--muted,#66736d);font-size:13px;margin-top:14px}
+.archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.archive-placeholder{border:1px solid var(--line,#dfe5e1);border-radius:13px;padding:12px;background:white}
+.archive-placeholder .mini-cover{aspect-ratio:3/4;border-radius:8px;background:linear-gradient(145deg,#293943,#101820);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;letter-spacing:.08em;margin-bottom:10px}
+@media(max-width:600px){.archive-feature{grid-template-columns:100px 1fr;padding:12px;gap:12px}.submission-status{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -133,13 +151,15 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 </section>
 <section id="appView" class="hide">
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
-<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button data-tab="history" onclick="showTab('history',this)">Historik</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
+<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button data-tab="history" onclick="showTab('history',this)">Historik</button><button data-tab="newspaper" onclick="showTab('newspaper',this)">Tidningen</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
 <section id="tab-home">
 <div class="stats">
 <div class="stat"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span></div>
 <div class="stat"><strong id="statMatches">–</strong><span>MATCHER</span></div>
 <div class="stat"><strong>15</strong><span>OMGÅNGAR MED RESULTAT I EXCEL</span></div>
 </div>
+<div class="submission-status"><div><strong id="submissionCount">– av 5</strong><small>har lämnat in kompletta tips till nästa omgång</small><div id="submissionPeople" class="submission-people"></div></div><span class="tag" id="submissionStatusTag">HÄMTAR STATUS</span></div>
+<div class="card" id="latestNewspaperCard"><div class="bar"><div><h2>Senaste numret av Tipsbladet</h2><div class="muted" style="font-size:12px">Tidningens senaste utgåva · läs direkt i appen</div></div><span class="tag">TIDNINGEN</span></div><div class="archive-feature"><div class="archive-cover"><span>TIPSBLADET</span><b>SENASTE<br>NUMRET</b><span>PREMIER LEAGUE · 2026/27</span></div><div><h3 style="color:white;margin:0 0 8px">Nästa stora läsupplevelse.</h3><p style="color:#d8e0e2;font-size:13px">Här kommer det senaste numret att visas. PDF-filerna kan läggas till senare – tidningsplatsen är redan förberedd.</p><button class="secondary" onclick="showTab('newspaper',document.querySelector('[data-tab=newspaper]'))">Öppna tidningsarkivet</button></div></div></div>
 <div class="card reveal-card" id="publicTipsCard">
   <div class="bar"><div><h2>Så har alla tippat</h2><div class="muted" id="publicTipsSub" style="font-size:12px">Gissningarna publiceras automatiskt när omgången är låst.</div></div><span class="tag" id="publicTipsStatus">TIPSEN ÄR DOLDA</span></div>
   <div id="publicTipsBody"><div class="muted" style="font-size:13px">Före första avspark ser varje deltagare bara sina egna gissningar. Efter första avspark visas hela sammanställningen. Saknade matchresultat blir 0–0 och målskyttstipset lämnas tomt.</div></div>
@@ -150,7 +170,7 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 </div>
 </section>
 <section id="tab-tips" class="hide">
-<div class="card"><div class="bar"><div><h2>Lämna dina tips · <span id="tipsGameweekLabel">kommande omgång</span></h2><div class="muted" style="font-size:12px">Ange resultat i formatet hemmamål–bortamål.</div></div><span class="tag" id="tipsMatchCount">10 MATCHER</span></div><div id="tipFixtures"></div><div class="card" style="background:#f6f8f4;margin-top:14px;box-shadow:none"><h3>Match of the GW – målskytt</h3><div id="scorerMatch" class="muted" style="font-size:12px"></div><label class="field" for="scorerPick">Din målskyttsgissning</label><select id="scorerPick"><option value="">Välj målskytt från listan</option></select><p class="tiny">Listan innehåller spelarna från båda lagen i den förutbestämda Match of the GW.</p></div><button class="primary" onclick="saveTips()">Spara mina tips</button><p id="saveMsg" class="tiny"></p></div>
+<div class="card"><div class="bar"><div><h2>Lämna dina tips · <span id="tipsGameweekLabel">kommande omgång</span></h2><div class="muted" style="font-size:12px">Ange resultat i formatet hemmamål–bortamål.</div></div><span class="tag" id="tipsMatchCount">10 MATCHER</span></div><div id="tipFixtures"></div><div class="card" style="background:#f6f8f4;margin-top:14px;box-shadow:none"><h3>Match of the GW – målskytt</h3><div id="scorerMatch" class="muted" style="font-size:12px"></div><label class="field" for="scorerPick">Din målskyttsgissning</label><select id="scorerPick" onchange="updateTipValidation()"><option value="">Välj målskytt från listan</option></select><p class="tiny">Listan innehåller spelarna från båda lagen i den förutbestämda Match of the GW.</p></div><div id="tipValidation" class="tip-validation" aria-live="polite">Fyll i alla 10 matchresultat och välj en målskytt för Match of the GW.</div><button class="primary" id="saveTipsButton" onclick="saveTips()" disabled>Spara mina tips</button><p id="saveMsg" class="tiny"></p></div>
 </section>
 <section id="tab-table" class="hide"><div class="card"><h2>Aktuell ställning</h2><p class="muted" style="font-size:12px">Hämtas live från databasen · uppdateras när du öppnar sidan.</p><table class="table"><thead><tr><th>#</th><th>Deltagare</th><th>Match</th><th>GW-bonus</th><th>Målskytt</th><th>Totalt</th></tr></thead><tbody id="leaderboard"></tbody></table><div class="footer">Sluttabellstävlingen hålls separat och blandas inte med omgångspoängen.</div></div></section>
 <section id="tab-history" class="hide">
@@ -179,6 +199,7 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
  <p class="tiny" style="margin-top:10px">Sluttabellstävlingen är separat från den vanliga matchtävlingen och påverkar inte dess poängställning.</p>
 </div>
 </section>
+<section id="tab-newspaper" class="hide"><div class="card"><div class="bar"><div><h2>Tipsbladet · tidningsarkiv</h2><p class="muted" style="font-size:13px;margin:0">Senaste numret och tidigare utgåvor samlade på ett ställe.</p></div><span class="tag">ARKIV</span></div><div class="archive-feature"><div class="archive-cover"><span>TIPSBLADET</span><b>SENASTE<br>NUMRET</b><span>2026/27</span></div><div><div class="tag" style="background:#ffffff20;color:white">SENASTE UTGÅVAN</div><h3 style="color:white;margin:10px 0 6px">Här publiceras nästa nummer</h3><p style="color:#d8e0e2;font-size:13px">Tidningssidan är färdig att fyllas med PDF-utgåvor. När filerna läggs till visas omslag, nummer och en läslänk här.</p><span style="font-size:11px;color:#c5d0d2">PDF-arkivet aktiveras när numren laddas upp.</span></div></div><h3 style="margin-top:22px">Tidigare nummer</h3><div class="archive-empty"><strong>Arkivet väntar på sina första utgåvor.</strong><br>Här kommer tidigare nummer att samlas, sorterade med det senaste först. Inga PDF-filer behöver laddas upp nu.</div><div class="archive-grid"><div class="archive-placeholder"><div class="mini-cover">TB</div><strong>Arkivplats</strong><p class="tiny">Kommande nummer</p></div><div class="archive-placeholder"><div class="mini-cover">TB</div><strong>Arkivplats</strong><p class="tiny">Kommande nummer</p></div><div class="archive-placeholder"><div class="mini-cover">TB</div><strong>Arkivplats</strong><p class="tiny">Kommande nummer</p></div></div></div></section>
 <section id="tab-admin" class="hide">
 <div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
 <div class="card" style="grid-column:1/-1"><h2>Registrera matchresultat</h2><p class="muted" style="font-size:13px">Här visas matcher vars avspark har passerat. Fyll i slutresultatet för alla matcher. Målskyttar registreras endast för Match of the GW.</p><div id="adminResultsList" class="admin-fixture-list">Laddar spelade matcher…</div><p id="adminResultsMsg" class="tiny" aria-live="polite"></p></div>
@@ -209,6 +230,35 @@ let firstKickoffAt = null;
 let gameweekId = null;
 function isLocked(){return roundLocked;}
 function chronologicalFixtures(){return roundMatches.map((match,originalIndex)=>({match,originalIndex})).sort((a,b)=>Date.parse(a.match.kickoff_utc)-Date.parse(b.match.kickoff_utc));}
+async function loadSubmissionStatus(){
+ const countEl=document.getElementById('submissionCount'),tag=document.getElementById('submissionStatusTag'),peopleEl=document.getElementById('submissionPeople');
+ if(!gameweekId||!countEl)return;
+ countEl.textContent='– av 5';tag.textContent='HÄMTAR STATUS';peopleEl.textContent='';
+ try{
+  const {data,error}=await supabaseClient.rpc('get_gameweek_submission_count',{p_gameweek_id:gameweekId});
+  if(error)throw error;
+  const count=Number(data)||0;countEl.textContent=count+' av 5';tag.textContent=count===5?'ALLA HAR TIPPAT':count===0?'INVÄNTAR TIPS':'TIPS PÅGÅR';
+  if(currentProfile?.role==='admin'){
+   const [pr,mr]=await Promise.all([
+    supabaseClient.from('profiles').select('id,display_name').eq('is_competitor',true),
+    supabaseClient.from('predictions').select('user_id,match_id,goalscorer_pick').in('match_id',roundMatches.map(m=>m.db_match_id))
+   ]);
+   if(pr.error)throw pr.error;if(mr.error)throw mr.error;
+   const mot=roundMatches.find(m=>m.match_of_gw), names=(pr.data||[]).map(person=>{const rows=(mr.data||[]).filter(x=>x.user_id===person.id);const complete=rows.length===10&&!!rows.find(x=>x.match_id===mot?.db_match_id&&x.goalscorer_pick);return (complete?'✓ ':'○ ')+(person.display_name||'Deltagare');});
+   peopleEl.textContent=names.join(' · ');
+  }
+ }catch(error){console.warn('Kunde inte hämta inlämningsstatus:',error);countEl.textContent='– av 5';tag.textContent='STATUS EJ TILLGÄNGLIG';if(currentProfile?.role==='admin')peopleEl.textContent='Administratörslistan kunde inte hämtas.';}
+}
+function updateTipValidation(){
+ const box=document.getElementById('tipValidation'),button=document.getElementById('saveTipsButton');if(!box||!button)return;
+ const missing=[];
+ roundMatches.forEach((m,i)=>{const input=document.getElementById('score-'+i);const value=input?.value.trim()||'';if(!/^\d+\s*[-–:]\s*\d+$/.test(value))missing.push(m.home+' – '+m.away);});
+ const scorer=document.getElementById('scorerPick')?.value||'';if(!scorer)missing.push('Målskytt i Match of the GW');
+ const locked=isLocked();
+ if(locked){box.className='tip-validation';box.textContent='Omgången är låst. Tips kan inte längre ändras.';button.disabled=true;return;}
+ if(missing.length){box.className='tip-validation';box.innerHTML='<strong>Du är nästan klar – detta saknas:</strong><ul>'+missing.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>';button.disabled=true;}
+ else{box.className='tip-validation ok';box.textContent='Allt är komplett. Du kan nu spara dina 10 matchtips och målskytt.';button.disabled=false;}
+}
 async function loadTipData(){
   if(!currentProfile) return;
   const seasonResult=await supabaseClient.from('seasons').select('id,name').eq('is_active',true).single();
@@ -268,6 +318,7 @@ async function loadTipData(){
   }
   document.getElementById('statGameweek').textContent=roundNumber;
   document.getElementById('statMatches').textContent=roundMatches.length;
+  await loadSubmissionStatus();
   document.getElementById('nextGameweekLabel').textContent=`GW ${roundNumber} · spelschema och avsparkstider från databasen`;
   document.getElementById('tipsGameweekLabel').textContent=`GW ${roundNumber}`;
   document.getElementById('tipsMatchCount').textContent=`${roundMatches.length} MATCHER`;
@@ -413,7 +464,7 @@ function renderHistory(){
  }).join('')||'<p class="muted">Inga färdigspelade matcher hittades i den här omgången.</p>';
 }
 
-function showTab(name,btn){['home','tips','table','final','history','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
+function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
 async function loadAdminResults(){
  const host=document.getElementById('adminResultsList'); if(!host||currentProfile?.role!=='admin')return;
@@ -488,7 +539,7 @@ function render(){
     const saved=predictionsByMatch.get(m.db_match_id);
     const score=saved?`${saved.predicted_home}–${saved.predicted_away}`:(tipState[originalIndex]||'');
     const k=fmtKickoff(m.kickoff_utc);
-    return `<div class="match"><div class="team">${escapeHtml(m.home)}<small>(H)</small></div><div class="kickoff-meta"><strong>${k.time}</strong><span>${k.date}</span><input aria-label="Resultat ${escapeHtml(m.match)}" id="score-${originalIndex}" placeholder="–" value="${escapeHtml(score)}" ${locked?'disabled':''} oninput="tipState[${originalIndex}]=this.value" style="width:72px;text-align:center;padding:8px 5px;margin-top:4px"></div><div class="team away">${escapeHtml(m.away)}<small>(B)</small></div></div>`;
+    return `<div class="match"><div class="team">${escapeHtml(m.home)}<small>(H)</small></div><div class="kickoff-meta"><strong>${k.time}</strong><span>${k.date}</span><input aria-label="Resultat ${escapeHtml(m.match)}" id="score-${originalIndex}" placeholder="–" value="${escapeHtml(score)}" ${locked?'disabled':''} oninput="tipState[${originalIndex}]=this.value;updateTipValidation()" style="width:72px;text-align:center;padding:8px 5px;margin-top:4px"></div><div class="team away">${escapeHtml(m.away)}<small>(B)</small></div></div>`;
   }).join('');
   const motMatch=roundMatches.find(m=>m.match_of_gw);
   const motName=motMatch?.match||'Match of the GW';
@@ -499,7 +550,7 @@ function render(){
   scorerSelect.innerHTML='<option value="">Välj målskytt från listan</option>';
   scorerOptionsFromDb.forEach(player=>{const option=document.createElement('option');option.value=player.player_name;option.textContent=player.player_name;scorerSelect.appendChild(option);});
   scorerSelect.value=savedMot?.goalscorer_pick||'';scorerSelect.disabled=locked;
-  const saveButton=document.querySelector('#tab-tips button.primary');saveButton.disabled=locked;saveButton.textContent=locked?'Omgången är låst':'Spara mina tips';
+  const saveButton=document.getElementById('saveTipsButton');saveButton.textContent=locked?'Omgången är låst':'Spara mina tips';updateTipValidation();
   const savedCount=predictionsByMatch.size;
   document.getElementById('saveMsg').textContent=locked?'Första matchen har startat. Det går inte längre att ändra tips.':(savedCount===roundMatches.length?'Dina tips är sparade i databasen. Du kan ändra dem fram till första avspark.':(savedCount?`${savedCount} av ${roundMatches.length} tips hämtade från databasen.`:'Fyll i samtliga resultat innan du sparar.'));
   renderPublicTips();
@@ -509,20 +560,21 @@ async function saveTips(){
   if(!currentProfile){msg.textContent='Du måste vara inloggad för att spara tips.';return;}
   if(isLocked()){msg.textContent='Omgången är låst. Inga ändringar tillåts efter första avspark.';render();return;}
   const values=roundMatches.map((m,i)=>({match:m,score:document.getElementById('score-'+i).value.trim()}));
-  if(values.some(v=>!/^\d+\s*[-–:]\s*\d+$/.test(v.score))){msg.textContent='Fyll i resultat för samtliga 10 matcher innan du sparar.';return;}
+  const missingMatches=values.filter(v=>!/^\d+\s*[-–:]\s*\d+$/.test(v.score)).map(v=>v.match.home+' – '+v.match.away);
+  if(missingMatches.length){msg.textContent='Du har glömt att tippa: '+missingMatches.join(', ')+'.';updateTipValidation();return;}
   const motMatch=roundMatches.find(m=>m.match_of_gw);
   const scorer=document.getElementById('scorerPick').value;
-  if(!scorer){msg.textContent='Välj även en målskytt för Match of the GW.';return;}
+  if(!scorer){msg.textContent='Du har glömt att välja målskytt för Match of the GW.';updateTipValidation();return;}
   const rows=values.map(({match,score})=>{
     const parts=score.split(/\s*[-–:]\s*/).map(Number);
     return {match_id:match.db_match_id,user_id:currentProfile.id,predicted_home:parts[0],predicted_away:parts[1],goalscorer_pick:match.match_of_gw?scorer:null,manual_goalscorer_pick:null};
   });
-  const button=document.querySelector('#tab-tips button.primary');button.disabled=true;msg.textContent='Sparar dina tips i databasen…';
+  const button=document.getElementById('saveTipsButton');button.disabled=true;msg.textContent='Sparar dina tips i databasen…';
   const {error}=await supabaseClient.from('predictions').upsert(rows,{onConflict:'match_id,user_id'});
-  if(error){console.error('Kunde inte spara tips:',error);msg.textContent=error.message?.includes('locked')?'Omgången hann låsas vid första avspark. Dina tips kunde inte ändras.':'Kunde inte spara tipsen: '+error.message;button.disabled=isLocked();return;}
+  if(error){console.error('Kunde inte spara tips:',error);msg.textContent=error.message?.includes('locked')?'Omgången hann låsas vid första avspark. Dina tips kunde inte ändras.':'Kunde inte spara tipsen: '+error.message;button.disabled=isLocked();updateTipValidation();return;}
   try{await loadTipData();render();msg.textContent='Klart! Alla 10 matchtips och målskyttstipset är sparade i Supabase. Du kan ändra dem fram till första avspark.';}
   catch(loadError){console.error('Tips sparade men kunde inte läsas tillbaka:',loadError);msg.textContent='Tipsen skickades till databasen, men kunde inte läsas tillbaka: '+loadError.message;}
-  button.disabled=isLocked();
+  button.disabled=isLocked();updateTipValidation();
 }
 </script>
 </body></html>

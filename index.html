@@ -687,6 +687,37 @@ async function login(){
   document.getElementById('adminTabButton').classList.toggle('hide',profileData.role!=='admin');
   button.disabled=false;try{await loadTipData();}catch(tipError){console.error('Kunde inte läsa omgångens tipsdata:',tipError);document.getElementById('saveMsg').textContent='Kunde inte läsa omgångens matcher från databasen: '+(tipError.message||tipError);}render();await loadLeaderboard();
 }
+async function restoreExistingSession(){
+  const msg=document.getElementById('loginMsg');
+  const button=document.getElementById('loginButton');
+  try{
+    const {data:{session},error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+    if(!session?.user) return;
+    if(msg) msg.textContent='Återställer din inloggning…';
+    const {data:profileData,error:profileError}=await supabaseClient.from('profiles').select('id,username,display_name,role,is_competitor').eq('id',session.user.id).single();
+    if(profileError || !profileData){
+      console.error('Kunde inte återställa Tipsbladet-profilen:',profileError);
+      if(msg) msg.textContent='Din sparade session hittades, men profilen kunde inte hämtas. Försök logga in igen.';
+      return;
+    }
+    currentProfile=profileData;currentUser=profileData.display_name;
+    Object.keys(tipState).forEach(k=>delete tipState[k]);
+    document.getElementById('loginView').classList.add('hide');
+    document.getElementById('appView').classList.remove('hide');
+    document.getElementById('welcome').textContent='Hej, '+currentUser+'!';
+    document.getElementById('userLabel').textContent=currentUser;
+    document.getElementById('adminTabButton').classList.toggle('hide',profileData.role!=='admin');
+    showTab('home',null);
+    try{await loadTipData();}catch(tipError){console.error('Kunde inte läsa omgångens tipsdata:',tipError);document.getElementById('saveMsg').textContent='Kunde inte läsa omgångens matcher från databasen: '+(tipError.message||tipError);}
+    render();
+    await loadLeaderboard();
+  }catch(error){
+    console.error('Kunde inte återställa inloggningen:',error);
+    if(msg) msg.textContent='Kunde inte kontrollera din sparade inloggning. Du kan försöka logga in igen.';
+  }finally{if(button)button.disabled=false;}
+}
+window.addEventListener('DOMContentLoaded',()=>{restoreExistingSession();});
 async function logout(){closeSettings();await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;document.getElementById('appView').classList.add('hide');document.getElementById('loginView').classList.remove('hide');document.getElementById('userLabel').textContent='';document.getElementById('loginMsg').textContent='Du behöver ingen extern e-postadress.';}
 async function createPlayerAccount(){
   const username=document.getElementById('newUsername').value.trim().toLowerCase();

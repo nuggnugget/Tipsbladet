@@ -787,6 +787,18 @@ function renderHistory(){
 
 function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
+let adminScorerOptionsByMatch=new Map();
+let adminGoalEventsByMatch=new Map();
+function adminScorerSelectHtml(matchId, selectedName='', selectedTeam=''){
+ const options=adminScorerOptionsByMatch.get(matchId)||[];
+ const known=options.some(o=>o.player_name===selectedName && o.team_id===selectedTeam);
+ const extra=selectedName && !known ? [{player_name:selectedName,team_id:selectedTeam,legacy:true}] : [];
+ const all=[...options,...extra];
+ return `<select class="goal-scorer"><option value="">Välj målskytt från listan</option>${all.map(o=>`<option value="${escapeHtml(o.player_name)}" data-team-id="${o.team_id}" ${o.player_name===selectedName&&o.team_id===selectedTeam?'selected':''}>${escapeHtml(o.player_name)} (${escapeHtml(o.team_name||'Lag')})${o.legacy?' · tidigare registrerad':''}</option>`).join('')}</select>`;
+}
+function adminGoalRowHtml(matchId,homeId,awayId,selectedName='',selectedTeam='',isOwn=false){
+ return `<div class="admin-goal-row">${adminScorerSelectHtml(matchId,selectedName,selectedTeam)}<label class="own-goal-toggle"><input type="checkbox" class="goal-own" ${isOwn?'checked':''}> Självmål</label><button type="button" class="secondary" onclick="this.closest('.admin-goal-row').remove()">Ta bort</button></div>`;
+}
 async function loadAdminResults(){
  const host=document.getElementById('adminResultsList'); if(!host||currentProfile?.role!=='admin')return;
  host.innerHTML='<p class="tiny">Hämtar spelade matcher…</p>';
@@ -799,23 +811,36 @@ async function loadAdminResults(){
  const failed=[mr,tr,gr].find(x=>x.error); if(failed){host.innerHTML='<p class="tiny">Kunde inte hämta matcher: '+escapeHtml(failed.error.message)+'</p>';return;}
  const teams=new Map((tr.data||[]).map(t=>[t.id,t.name])), weeks=new Map((gr.data||[]).map(g=>[g.id,g.number]));
  adminMatchesCache=mr.data||[];
+ const motIds=adminMatchesCache.filter(m=>m.match_of_gw).map(m=>m.id);
+ adminScorerOptionsByMatch=new Map(); adminGoalEventsByMatch=new Map();
+ if(motIds.length){
+  const [opts,events]=await Promise.all([
+   supabaseClient.from('goalscorer_options').select('match_id,player_name,team_id,sort_order').in('match_id',motIds).eq('is_active',true).order('sort_order'),
+   supabaseClient.from('match_goal_events').select('match_id,team_id,scorer_name,is_own_goal').in('match_id',motIds)
+  ]);
+  if(opts.error||events.error){const e=opts.error||events.error;host.innerHTML='<p class="tiny">Kunde inte hämta målskyttslistan: '+escapeHtml(e.message)+'</p>';return;}
+  (opts.data||[]).forEach(o=>{const a=adminScorerOptionsByMatch.get(o.match_id)||[];a.push({...o,team_name:teams.get(o.team_id)||'Lag'});adminScorerOptionsByMatch.set(o.match_id,a);});
+  (events.data||[]).forEach(e=>{const a=adminGoalEventsByMatch.get(e.match_id)||[];a.push(e);adminGoalEventsByMatch.set(e.match_id,a);});
+ }
  if(!adminMatchesCache.length){host.innerHTML='<p class="tiny">Inga matcher med passerad avspark hittades.</p>';return;}
  host.innerHTML=adminMatchesCache.map(m=>{
   const isMot=!!m.match_of_gw, home=teams.get(m.home_team_id)||'Hemmalag',away=teams.get(m.away_team_id)||'Bortalag';
-  return `<div class="admin-result-row" id="admin-match-${m.id}"><div class="admin-result-head"><strong>${escapeHtml(home)} – ${escapeHtml(away)} ${isMot?'★ MATCH OF THE GW':''}</strong><span class="tiny">GW${weeks.get(m.gameweek_id)||'?'}</span></div><div style="display:flex;align-items:center;gap:9px"><label class="tiny">${escapeHtml(home)} <input class="admin-score-input" type="number" min="0" id="home-score-${m.id}" value="${m.home_score??''}" placeholder="–"></label><strong>:</strong><label class="tiny">${escapeHtml(away)} <input class="admin-score-input" type="number" min="0" id="away-score-${m.id}" value="${m.away_score??''}" placeholder="–"></label></div>${isMot?`<div style="margin-top:12px"><strong style="font-size:12px">Målskyttar · endast Match of the GW</strong><div id="goals-${m.id}"><div class="admin-goal-row"><select class="goal-team"><option value="${m.home_team_id}">${escapeHtml(home)}</option><option value="${m.away_team_id}">${escapeHtml(away)}</option></select><input class="goal-scorer" placeholder="Målskyttens namn"><label class="own-goal-toggle"><input type="checkbox" class="goal-own"> Självmål</label><button type="button" class="secondary" onclick="this.closest('.admin-goal-row').remove()">Ta bort</button></div></div><button type="button" class="add-goal" onclick="addAdminGoalRow('${m.id}','${m.home_team_id}','${m.away_team_id}','${escapeHtml(home)}','${escapeHtml(away)}')">+ Lägg till mål</button></div>`:''}<div class="admin-result-actions"><button type="button" class="save-result" onclick="saveAdminMatchResult('${m.id}')">Spara resultat</button></div></div>`;
+  const savedGoals=adminGoalEventsByMatch.get(m.id)||[];
+  const goalRows=(savedGoals.length?savedGoals:[null]).map(g=>g?adminGoalRowHtml(m.id,m.home_team_id,m.away_team_id,g.scorer_name,g.team_id,!!g.is_own_goal):adminGoalRowHtml(m.id,m.home_team_id,m.away_team_id)).join('');
+  return `<div class="admin-result-row" id="admin-match-${m.id}"><div class="admin-result-head"><strong>${escapeHtml(home)} – ${escapeHtml(away)} ${isMot?'★ MATCH OF THE GW':''}</strong><span class="tiny">GW${weeks.get(m.gameweek_id)||'?'}</span></div><div style="display:flex;align-items:center;gap:9px"><label class="tiny">${escapeHtml(home)} <input class="admin-score-input" type="number" min="0" id="home-score-${m.id}" value="${m.home_score??''}" placeholder="–"></label><strong>:</strong><label class="tiny">${escapeHtml(away)} <input class="admin-score-input" type="number" min="0" id="away-score-${m.id}" value="${m.away_score??''}" placeholder="–"></label></div>${isMot?`<div style="margin-top:12px"><strong style="font-size:12px">Målskyttar · endast Match of the GW</strong><div id="goals-${m.id}">${goalRows}</div></div><button type="button" class="add-goal" onclick="addAdminGoalRow('${m.id}')">+ Lägg till mål</button>`:''}<div class="admin-result-actions"><button type="button" class="save-result" onclick="saveAdminMatchResult('${m.id}')">Spara resultat</button></div></div>`;
  }).join('');
 }
-function addAdminGoalRow(id,homeId,awayId,home,away){
- const host=document.getElementById('goals-'+id);const row=document.createElement('div');row.className='admin-goal-row';
- row.innerHTML=`<select class="goal-team"><option value="${homeId}">${home}</option><option value="${awayId}">${away}</option></select><input class="goal-scorer" placeholder="Målskyttens namn"><label class="own-goal-toggle"><input type="checkbox" class="goal-own"> Självmål</label><button type="button" class="secondary">Ta bort</button>`;
- row.querySelector('button').onclick=()=>row.remove();host.appendChild(row);
+function addAdminGoalRow(id){
+ const host=document.getElementById('goals-'+id);if(!host)return;
+ const row=document.createElement('div');row.innerHTML=adminGoalRowHtml(id,adminMatchesCache.find(m=>m.id===id)?.home_team_id,adminMatchesCache.find(m=>m.id===id)?.away_team_id);
+ host.appendChild(row.firstElementChild);
 }
 async function saveAdminMatchResult(id){
  if(currentProfile?.role!=='admin')return;
  const msg=document.getElementById('adminResultsMsg');const h=document.getElementById('home-score-'+id)?.value;const a=document.getElementById('away-score-'+id)?.value;
  if(h===''||a===''||h==null||a==null||!Number.isInteger(Number(h))||!Number.isInteger(Number(a))||Number(h)<0||Number(a)<0){msg.textContent='Ange två giltiga heltal som slutresultat.';return;}
  const m=adminMatchesCache.find(x=>x.id===id);let goals=[];
- if(m?.match_of_gw){goals=[...document.querySelectorAll('#goals-'+id+' .admin-goal-row')].map(row=>({team_id:row.querySelector('.goal-team').value,scorer_name:row.querySelector('.goal-scorer').value.trim(),is_own_goal:row.querySelector('.goal-own').checked}));if(goals.some(g=>!g.scorer_name)){msg.textContent='Fyll i målskyttens namn på varje registrerad målradsrad, eller ta bort tomma rader.';return;}}
+ if(m?.match_of_gw){goals=[...document.querySelectorAll('#goals-'+id+' .admin-goal-row')].map(row=>{const select=row.querySelector('.goal-scorer'),option=select.selectedOptions[0];return {team_id:option?.dataset.teamId||'',scorer_name:select.value,is_own_goal:row.querySelector('.goal-own').checked};});if(goals.some(g=>!g.scorer_name||!g.team_id)){msg.textContent='Välj en målskytt från listan på varje registrerad målrad, eller ta bort tomma rader.';return;}}
  msg.textContent='Sparar matchresultat och räknar om poängen…';
  const {error}=await supabaseClient.rpc('admin_save_match_result',{p_match_id:id,p_home_score:Number(h),p_away_score:Number(a),p_goals:goals});
  if(error){msg.textContent='Kunde inte spara: '+error.message;return;}

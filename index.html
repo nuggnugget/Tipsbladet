@@ -302,6 +302,8 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 
 
 /* Settings and gameweek countdown */
+.stat-next-round{position:relative}.stat-next-round .stat-countdown{display:flex;align-items:baseline;gap:4px;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}.stat-next-round .stat-countdown b{font-size:13px;line-height:1;color:var(--lime);font-weight:850}.stat-next-round .stat-countdown i{font-size:9px;color:var(--muted);font-style:normal;margin-right:3px}.stat-next-round small{display:block;font-size:9px;color:var(--muted);margin-top:5px;line-height:1.25}.stat-next-round>strong{display:block}
+
 .settings-trigger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #52666c;border-radius:12px;background:transparent;color:inherit;font-size:21px;cursor:pointer}
 .settings-overlay{position:fixed;inset:0;z-index:1000;background:#071117b8;display:flex;align-items:center;justify-content:center;padding:18px}
 .settings-panel{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 80px #0005}
@@ -328,9 +330,10 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <section id="appView" class="hide">
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
 <nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button data-tab="history" onclick="showTab('history',this)">Historik</button><button data-tab="newspaper" onclick="showTab('newspaper',this)">Tidningen</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
+<div class="hide" aria-hidden="true"><span id="countdownTitle">AVSPARK OM</span><div id="countdownUnits"></div><span id="countdownSubtitle">Tipsen låses vid första avspark</span></div>
 <section id="tab-home">
 <div class="stats">
-<div class="stat"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span></div>
+<div class="stat stat-next-round"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span><div class="stat-countdown" aria-label="Nedräkning till nästa omgång"><b id="countDays">–</b><i>d</i><b id="countHours">–</b><i>h</i><b id="countMinutes">–</b><i>m</i><b id="countSeconds">–</b><i>s</i></div><small id="countdownDeadline">Deadline: hämtar avsparkstid…</small></div>
 <div class="stat"><strong id="statMatches">–</strong><span>MATCHER</span></div>
 <div class="stat"><strong>15</strong><span>OMGÅNGAR MED RESULTAT I EXCEL</span></div>
 </div>
@@ -341,7 +344,7 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
   <div id="publicTipsBody"><div class="muted" style="font-size:13px">Före första avspark ser varje deltagare bara sina egna gissningar. Efter första avspark visas hela sammanställningen. Saknade matchresultat blir 0–0 och målskyttstipset lämnas tomt.</div></div>
 </div>
 <div class="grid">
-<div class="card"><div class="bar next-round-head"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div><p class="countdown-deadline" id="countdownDeadline">Deadline: hämtar avsparkstid…</p></div><div class="next-round-tools"><div class="next-countdown" aria-label="Nedräkning till första avspark"><span id="countdownTitle">AVSPARK OM</span><div class="next-countdown-values" id="countdownUnits"><span><b id="countDays">–</b><i>d</i></span><span><b id="countHours">–</b><i>h</i></span><span><b id="countMinutes">–</b><i>m</i></span><span><b id="countSeconds">–</b><i>s</i></span></div><small id="countdownSubtitle">Tipsen låses vid första avspark</small></div><span class="tag" id="gwLockBadge">ÖPPEN</span></div></div><div id="homeFixtures"></div><button class="secondary" style="margin-top:14px" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button></div>
+<div class="card"><div class="bar next-round-head"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div></div><div class="next-round-tools"><span class="tag" id="gwLockBadge">ÖPPEN</span></div></div><div id="homeFixtures"></div><button class="secondary" style="margin-top:14px" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button></div>
 <div class="card"><h2>Din tävling</h2><p class="muted" style="font-size:13px">Du kan lämna resultat för samtliga matcher. Match of the GW ger dubbla resultatpoäng och möjlighet att tippa målskytt.</p><div style="background:#f4f7f2;border-radius:12px;padding:13px;margin-top:14px"><div class="star">★ MATCH OF THE GW</div><strong id="motgw"></strong><p class="tiny">Utvald match hämtas från tävlingsadministratören.</p></div><div class="footer">Tipsen publiceras automatiskt efter första avspark. Saknade matchtips blir 0–0.</div></div>
 </div>
 </section>

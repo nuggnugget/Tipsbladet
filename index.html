@@ -36,9 +36,26 @@ input:focus,select:focus{border-color:#4a9875;box-shadow:0 0 0 3px #23845d18}
 .primary:hover{background:#0f583c}
 .secondary{background:#eaf2ed;color:#17583e}
 .tiny{font-size:11px;color:var(--muted)}
-nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 22px;padding:7px;background:#e8edeb;border-radius:15px;width:max-content;max-width:100%}
-nav button{background:transparent;color:#56636a;padding:9px 15px;font-size:12px;border-radius:10px}
-nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #10182020}
+
+.app-navigation{display:flex;align-items:center;gap:13px;margin:0 0 20px}
+.hamburger-trigger{width:46px;height:44px;padding:10px;background:var(--night);border:1px solid #334650;border-radius:13px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;box-shadow:0 5px 14px #10182020}
+.hamburger-trigger span{display:block;width:21px;height:2px;border-radius:2px;background:#fff;transition:transform .2s,opacity .2s}
+.hamburger-trigger:hover{background:#1b3c32}
+.current-section{font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
+.menu-backdrop{position:fixed;inset:0;background:rgba(7,15,20,.56);z-index:1000;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.side-menu{position:fixed;z-index:1001;left:0;top:0;bottom:0;width:min(310px,86vw);padding:22px 18px;background:linear-gradient(165deg,#101820,#172a32 72%,#153b30);color:#fff;box-shadow:18px 0 50px #0004;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;overflow-y:auto}
+.side-menu.open{transform:translateX(0)}
+.menu-backdrop.open{opacity:1;visibility:visible}
+.side-menu-head{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 2px 24px;border-bottom:1px solid #ffffff20;margin-bottom:16px}
+.side-menu-brand{font-size:19px;font-weight:1000;letter-spacing:.13em}.side-menu-brand small{display:block;color:#a9c5b7;font-size:9px;letter-spacing:.2em;margin-top:6px}
+.menu-close{background:transparent;color:#dce8e2;font-size:28px;line-height:1;padding:0 7px}
+.side-menu-home,.side-menu-link{width:100%;text-align:left;background:transparent;color:#dbe5e1;padding:13px 14px;border-radius:11px;font-size:14px;font-weight:750;margin:2px 0}
+.side-menu-home{background:#1f6b4d;color:#fff;margin-bottom:17px;display:flex;gap:12px;align-items:center}
+.side-menu-home:first-letter{font-size:20px}
+.side-menu-label{font-size:9px;font-weight:950;letter-spacing:.16em;color:#91aaa0;padding:13px 14px 5px}
+.side-menu-link:hover,.side-menu-link.active{background:#ffffff14;color:#d9f36a;transform:none}
+.side-menu-link.active{box-shadow:inset 3px 0 #d9f36a}
+body.menu-open{overflow:hidden}
 .grid{display:grid;grid-template-columns:1.3fr .7fr;gap:17px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
@@ -79,8 +96,6 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
  .stat{padding:11px}
  .stat strong{font-size:22px}
  .card{padding:16px}
- nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
- nav button{width:100%}
  .table th,.table td{padding:10px 5px;font-size:11px}
  .login{margin:30px auto;padding:24px}
 }
@@ -352,7 +367,23 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 </section>
 <section id="appView" class="hide">
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
-<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button data-tab="history" onclick="showTab('history',this)">Historik</button><button data-tab="newspaper" onclick="showTab('newspaper',this)">Tidningen</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
+<div class="app-navigation">
+<button type="button" class="hamburger-trigger" id="hamburgerTrigger" aria-label="Öppna meny" aria-expanded="false" onclick="toggleMainMenu()"><span></span><span></span><span></span></button>
+<span class="current-section" id="currentSection">Överblick</span>
+</div>
+<div class="menu-backdrop" id="menuBackdrop" onclick="closeMainMenu()"></div>
+<aside class="side-menu" id="sideMenu" aria-label="Huvudmeny" aria-hidden="true">
+ <div class="side-menu-head"><div class="side-menu-brand">TIPSBLADET<small>HUVUDMENY</small></div><button type="button" class="menu-close" aria-label="Stäng meny" onclick="closeMainMenu()">×</button></div>
+ <button type="button" class="side-menu-home" onclick="showTab('home',null);closeMainMenu()">⌂ <span>Överblick</span></button>
+ <div class="side-menu-label">TÄVLINGEN</div>
+ <button type="button" class="side-menu-link" data-menu-tab="tips" onclick="showTab('tips',this);closeMainMenu()">Lämna tips</button>
+ <button type="button" class="side-menu-link" data-menu-tab="table" onclick="showTab('table',this);closeMainMenu()">Ställning</button>
+ <button type="button" class="side-menu-link" data-menu-tab="final" onclick="showTab('final',this);closeMainMenu()">Sluttabellen</button>
+ <div class="side-menu-label">ARKIV</div>
+ <button type="button" class="side-menu-link" data-menu-tab="history" onclick="showTab('history',this);closeMainMenu()">Historik</button>
+ <button type="button" class="side-menu-link" data-menu-tab="newspaper" onclick="showTab('newspaper',this);closeMainMenu()">Tidningen</button>
+ <button type="button" class="side-menu-link hide" id="adminTabButton" data-menu-tab="admin" onclick="showTab('admin',this);closeMainMenu()">Adminvy</button>
+</aside>
 <div class="hide" aria-hidden="true"><span id="countdownTitle">AVSPARK OM</span><div id="countdownUnits"></div><span id="countdownSubtitle">Tipsen låses vid första avspark</span></div>
 <section id="tab-home">
 <div class="stats">
@@ -785,7 +816,10 @@ function renderHistory(){
  }).join('')||'<p class="muted">Inga färdigspelade matcher hittades i den här omgången.</p>';
 }
 
-function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
+function toggleMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');const open=!menu.classList.contains('open');menu.classList.toggle('open',open);backdrop.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);menu.setAttribute('aria-hidden',String(!open));trigger.setAttribute('aria-expanded',String(open));}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMainMenu();});
+function closeMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');if(!menu)return;menu.classList.remove('open');backdrop.classList.remove('open');document.body.classList.remove('menu-open');menu.setAttribute('aria-hidden','true');trigger?.setAttribute('aria-expanded','false');}
+function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Överblick',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Överblick';if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
 let adminScorerOptionsByMatch=new Map();
 let adminGoalEventsByMatch=new Map();

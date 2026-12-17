@@ -168,8 +168,15 @@ async function login(){
   const button=document.getElementById('loginButton');
   if(!username || !password){msg.textContent='Fyll i både användarnamn och lösenord.';return;}
   button.disabled=true;msg.textContent='Loggar in…';
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email:`${username}@tipsbladet.invalid`,password});
-  if(error){msg.textContent='Inloggningen misslyckades. Kontrollera användarnamn och lösenord.';button.disabled=false;return;}
+  let result;
+  try {
+    result=await supabaseClient.auth.signInWithPassword({email:`${username}@tipsbladet.invalid`,password});
+  } catch (e) {
+    msg.textContent='Tekniskt fel vid inloggning: '+(e?.message || String(e));
+    button.disabled=false;return;
+  }
+  const {data,error}=result;
+  if(error){msg.textContent='Supabase säger: '+error.message+' (kod: '+(error.code || error.status || 'okänd')+')';button.disabled=false;return;}
   const {data:profileData,error:profileError}=await supabaseClient.from('profiles').select('id,username,display_name,role,is_competitor').eq('id',data.user.id).single();
   if(profileError || !profileData){await supabaseClient.auth.signOut();msg.textContent='Kontot saknar en korrekt Tipsbladet-profil. Kontakta administratören.';button.disabled=false;return;}
   currentProfile=profileData;currentUser=profileData.display_name;Object.keys(tipState).forEach(k=>delete tipState[k]);

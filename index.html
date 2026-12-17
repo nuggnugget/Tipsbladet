@@ -98,6 +98,7 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 .lock-message{background:#f5f7f5;border:1px solid var(--line);padding:13px;border-radius:12px;font-size:13px}
 @media(max-width:760px){.reveal-table{min-width:610px}}
 
+.admin-result-row{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}.admin-result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}.admin-score-input{width:62px!important;text-align:center;padding:8px!important;font-weight:900}.admin-goal-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;margin:8px 0}.admin-goal-row input,.admin-goal-row select{padding:9px}.own-goal-toggle{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}.admin-result-actions{display:flex;justify-content:flex-end}.admin-result-row button{padding:8px 11px;font-size:11px}.admin-result-row .save-result{background:var(--green);color:white}.admin-result-row .add-goal{background:#eaf2ed;color:#17583e}@media(max-width:600px){.admin-goal-row{grid-template-columns:1fr 1fr}.admin-goal-row .own-goal-toggle{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -135,6 +136,7 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 <section id="tab-table" class="hide"><div class="card"><h2>Aktuell ställning</h2><p class="muted" style="font-size:12px">Hämtas live från databasen · uppdateras när du öppnar sidan.</p><table class="table"><thead><tr><th>#</th><th>Deltagare</th><th>Match</th><th>GW-bonus</th><th>Målskytt</th><th>Totalt</th></tr></thead><tbody id="leaderboard"></tbody></table><div class="footer">Sluttabellstävlingen hålls separat och blandas inte med omgångspoängen.</div></div></section>
 <section id="tab-admin" class="hide">
 <div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
+<div class="card" style="grid-column:1/-1"><h2>Registrera matchresultat</h2><p class="muted" style="font-size:13px">Här visas matcher vars avspark har passerat. Fyll i slutresultatet för alla matcher. Målskyttar registreras endast för Match of the GW.</p><div id="adminResultsList" class="admin-fixture-list">Laddar spelade matcher…</div><p id="adminResultsMsg" class="tiny" aria-live="polite"></p></div>
 <div class="card"><h2>Importstatus</h2><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><strong>380</strong><span>FÖRUTSAGDA MATCHER I SCHEMAT</span></div><div class="stat"><strong>150</strong><span>MATCHRESULTAT I HISTORIKEN</span></div><div class="stat"><strong>5</strong><span>DELTAGARE</span></div><div class="stat"><strong>38</strong><span>MATCH OF THE GW-VAL</span></div></div><p class="tiny">Importen tar med befintliga tips, registrerade resultat, poäng, omgångsvinnare, sluttabellstips och spelarlistor.</p></div></div>
 </section>
 </section>
@@ -303,7 +305,42 @@ async function loadLeaderboard(){
   }
 }
 
-function showTab(name,btn){['home','tips','table','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+function showTab(name,btn){['home','tips','table','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();}
+let adminMatchesCache=[];
+async function loadAdminResults(){
+ const host=document.getElementById('adminResultsList'); if(!host||currentProfile?.role!=='admin')return;
+ host.innerHTML='<p class="tiny">Hämtar spelade matcher…</p>';
+ const now=new Date().toISOString();
+ const [mr,tr,gr]=await Promise.all([
+  supabaseClient.from('matches').select('id,gameweek_id,kickoff_at,home_team_id,away_team_id,match_of_gw,home_score,away_score').lte('kickoff_at',now).order('kickoff_at',{ascending:false}),
+  supabaseClient.from('teams').select('id,name'),
+  supabaseClient.from('gameweeks').select('id,number')
+ ]);
+ const failed=[mr,tr,gr].find(x=>x.error); if(failed){host.innerHTML='<p class="tiny">Kunde inte hämta matcher: '+escapeHtml(failed.error.message)+'</p>';return;}
+ const teams=new Map((tr.data||[]).map(t=>[t.id,t.name])), weeks=new Map((gr.data||[]).map(g=>[g.id,g.number]));
+ adminMatchesCache=mr.data||[];
+ if(!adminMatchesCache.length){host.innerHTML='<p class="tiny">Inga matcher med passerad avspark hittades.</p>';return;}
+ host.innerHTML=adminMatchesCache.map(m=>{
+  const isMot=!!m.match_of_gw, home=teams.get(m.home_team_id)||'Hemmalag',away=teams.get(m.away_team_id)||'Bortalag';
+  return `<div class="admin-result-row" id="admin-match-${m.id}"><div class="admin-result-head"><strong>${escapeHtml(home)} – ${escapeHtml(away)} ${isMot?'★ MATCH OF THE GW':''}</strong><span class="tiny">GW${weeks.get(m.gameweek_id)||'?'}</span></div><div style="display:flex;align-items:center;gap:9px"><label class="tiny">${escapeHtml(home)} <input class="admin-score-input" type="number" min="0" id="home-score-${m.id}" value="${m.home_score??''}" placeholder="–"></label><strong>:</strong><label class="tiny">${escapeHtml(away)} <input class="admin-score-input" type="number" min="0" id="away-score-${m.id}" value="${m.away_score??''}" placeholder="–"></label></div>${isMot?`<div style="margin-top:12px"><strong style="font-size:12px">Målskyttar · endast Match of the GW</strong><div id="goals-${m.id}"><div class="admin-goal-row"><select class="goal-team"><option value="${m.home_team_id}">${escapeHtml(home)}</option><option value="${m.away_team_id}">${escapeHtml(away)}</option></select><input class="goal-scorer" placeholder="Målskyttens namn"><label class="own-goal-toggle"><input type="checkbox" class="goal-own"> Självmål</label><button type="button" class="secondary" onclick="this.closest('.admin-goal-row').remove()">Ta bort</button></div></div><button type="button" class="add-goal" onclick="addAdminGoalRow('${m.id}','${m.home_team_id}','${m.away_team_id}','${escapeHtml(home)}','${escapeHtml(away)}')">+ Lägg till mål</button></div>`:''}<div class="admin-result-actions"><button type="button" class="save-result" onclick="saveAdminMatchResult('${m.id}')">Spara resultat</button></div></div>`;
+ }).join('');
+}
+function addAdminGoalRow(id,homeId,awayId,home,away){
+ const host=document.getElementById('goals-'+id);const row=document.createElement('div');row.className='admin-goal-row';
+ row.innerHTML=`<select class="goal-team"><option value="${homeId}">${home}</option><option value="${awayId}">${away}</option></select><input class="goal-scorer" placeholder="Målskyttens namn"><label class="own-goal-toggle"><input type="checkbox" class="goal-own"> Självmål</label><button type="button" class="secondary">Ta bort</button>`;
+ row.querySelector('button').onclick=()=>row.remove();host.appendChild(row);
+}
+async function saveAdminMatchResult(id){
+ if(currentProfile?.role!=='admin')return;
+ const msg=document.getElementById('adminResultsMsg');const h=document.getElementById('home-score-'+id)?.value;const a=document.getElementById('away-score-'+id)?.value;
+ if(h===''||a===''||h==null||a==null||!Number.isInteger(Number(h))||!Number.isInteger(Number(a))||Number(h)<0||Number(a)<0){msg.textContent='Ange två giltiga heltal som slutresultat.';return;}
+ const m=adminMatchesCache.find(x=>x.id===id);let goals=[];
+ if(m?.match_of_gw){goals=[...document.querySelectorAll('#goals-'+id+' .admin-goal-row')].map(row=>({team_id:row.querySelector('.goal-team').value,scorer_name:row.querySelector('.goal-scorer').value.trim(),is_own_goal:row.querySelector('.goal-own').checked}));if(goals.some(g=>!g.scorer_name)){msg.textContent='Fyll i målskyttens namn på varje registrerad målradsrad, eller ta bort tomma rader.';return;}}
+ msg.textContent='Sparar matchresultat och räknar om poängen…';
+ const {error}=await supabaseClient.rpc('admin_save_match_result',{p_match_id:id,p_home_score:Number(h),p_away_score:Number(a),p_goals:goals});
+ if(error){msg.textContent='Kunde inte spara: '+error.message;return;}
+ msg.textContent='Resultatet är sparat och poängen har räknats om.';await loadAdminResults();await loadLeaderboard();
+}
 function renderPublicTips(){
   const locked=isLocked();
   const status=document.getElementById('publicTipsStatus');

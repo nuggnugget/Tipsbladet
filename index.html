@@ -359,7 +359,8 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <header class="top"><div class="brand">TIPSBLADET<small>DET JÄVLIGT STORA PREMIER LEAGUE TIPSET</small></div><div class="top-tools" style="display:flex;align-items:center;gap:10px"><span class="pill">SÄSONG 2026/27</span><button type="button" class="settings-trigger" id="settingsTrigger" aria-label="Inställningar" title="Inställningar" onclick="openSettings()">⚙</button><span id="userLabel" class="user"></span></div></header>
 <main class="wrap">
 <div class="notice"><strong>INLOGGNING:</strong> Konton och matchtips hanteras via Supabase. Dina tips är privata fram till första avspark. Saknade tips blir automatiskt 0–0.</div>
-<section id="loginView" class="login">
+<section id="sessionLoading" class="login" aria-live="polite"><div class="tag">TIPSBLADET</div><h1 style="margin-top:14px">Ett ögonblick…</h1><p class="muted">Kontrollerar din inloggning.</p></section>
+<section id="loginView" class="login hide">
 <div class="tag">PRIVAT TÄVLING</div><h1 style="margin-top:14px">Välkommen till Tipsbladet.</h1><p class="muted">Logga in med ditt personliga användarnamn och lösenord.</p>
 <label class="field" for="username">Användarnamn</label><input id="username" autocomplete="username" placeholder="Ditt användarnamn">
 <label class="field" for="password">Lösenord</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Ditt lösenord" onkeydown="if(event.key==='Enter')login()"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('password',this)">◉</button></div>
@@ -369,12 +370,12 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
 <div class="app-navigation">
 <button type="button" class="hamburger-trigger" id="hamburgerTrigger" aria-label="Öppna meny" aria-expanded="false" onclick="toggleMainMenu()"><span></span><span></span><span></span></button>
-<span class="current-section" id="currentSection">Överblick</span>
+<span class="current-section" id="currentSection">Hem</span>
 </div>
 <div class="menu-backdrop" id="menuBackdrop" onclick="closeMainMenu()"></div>
 <aside class="side-menu" id="sideMenu" aria-label="Huvudmeny" aria-hidden="true">
  <div class="side-menu-head"><div class="side-menu-brand">TIPSBLADET<small>HUVUDMENY</small></div><button type="button" class="menu-close" aria-label="Stäng meny" onclick="closeMainMenu()">×</button></div>
- <button type="button" class="side-menu-home" onclick="showTab('home',null);closeMainMenu()">⌂ <span>Överblick</span></button>
+ <button type="button" class="side-menu-home" onclick="showTab('home',null);closeMainMenu()">⌂ <span>Hem</span></button>
  <div class="side-menu-label">TÄVLINGEN</div>
  <button type="button" class="side-menu-link" data-menu-tab="tips" onclick="showTab('tips',this);closeMainMenu()">Lämna tips</button>
  <button type="button" class="side-menu-link" data-menu-tab="table" onclick="showTab('table',this);closeMainMenu()">Ställning</button>
@@ -704,6 +705,7 @@ async function restoreExistingSession(){
     currentProfile=profileData;currentUser=profileData.display_name;
     Object.keys(tipState).forEach(k=>delete tipState[k]);
     document.getElementById('loginView').classList.add('hide');
+    document.getElementById('sessionLoading').classList.add('hide');
     document.getElementById('appView').classList.remove('hide');
     document.getElementById('welcome').textContent='Hej, '+currentUser+'!';
     document.getElementById('userLabel').textContent=currentUser;
@@ -715,7 +717,11 @@ async function restoreExistingSession(){
   }catch(error){
     console.error('Kunde inte återställa inloggningen:',error);
     if(msg) msg.textContent='Kunde inte kontrollera din sparade inloggning. Du kan försöka logga in igen.';
-  }finally{if(button)button.disabled=false;}
+  }finally{
+    if(button)button.disabled=false;
+    document.getElementById('sessionLoading')?.classList.add('hide');
+    if(document.getElementById('appView').classList.contains('hide'))document.getElementById('loginView').classList.remove('hide');
+  }
 }
 window.addEventListener('DOMContentLoaded',()=>{restoreExistingSession();});
 async function logout(){closeSettings();await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;document.getElementById('appView').classList.add('hide');document.getElementById('loginView').classList.remove('hide');document.getElementById('userLabel').textContent='';document.getElementById('loginMsg').textContent='Du behöver ingen extern e-postadress.';}
@@ -850,7 +856,7 @@ function renderHistory(){
 function toggleMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');const open=!menu.classList.contains('open');menu.classList.toggle('open',open);backdrop.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);menu.setAttribute('aria-hidden',String(!open));trigger.setAttribute('aria-expanded',String(open));}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMainMenu();});
 function closeMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');if(!menu)return;menu.classList.remove('open');backdrop.classList.remove('open');document.body.classList.remove('menu-open');menu.setAttribute('aria-hidden','true');trigger?.setAttribute('aria-expanded','false');}
-function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Överblick',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Överblick';if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
+function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Hem',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Hem';if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
 let adminScorerOptionsByMatch=new Map();
 let adminGoalEventsByMatch=new Map();

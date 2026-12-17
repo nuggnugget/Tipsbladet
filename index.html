@@ -511,10 +511,16 @@ async function loadSubmissionStatus(){
   }
  }catch(error){console.warn('Kunde inte hämta inlämningsstatus:',error);countEl.textContent='– av 5';tag.textContent='STATUS EJ TILLGÄNGLIG';if(currentProfile?.role==='admin')peopleEl.textContent='Administratörslistan kunde inte hämtas.';}
 }
+function getTipScore(index){
+ const home=document.getElementById('score-home-'+index)?.value.trim()||'';
+ const away=document.getElementById('score-away-'+index)?.value.trim()||'';
+ return home!==''&&away!==''?home+'–'+away:'';
+}
+function updateTipScore(index){tipState[index]=getTipScore(index);updateTipValidation();}
 function updateTipValidation(){
  const box=document.getElementById('tipValidation'),button=document.getElementById('saveTipsButton');if(!box||!button)return;
  const missing=[];
- roundMatches.forEach((m,i)=>{const input=document.getElementById('score-'+i);const value=input?.value.trim()||'';if(!/^\d+\s*[-–:]\s*\d+$/.test(value))missing.push(m.home+' – '+m.away);});
+ roundMatches.forEach((m,i)=>{const value=getTipScore(i);if(!/^\d+–\d+$/.test(value))missing.push(m.home+' – '+m.away);});
  const scorer=document.getElementById('scorerPick')?.value||'';if(!scorer)missing.push('Målskytt i Match of the GW');
  const locked=isLocked();
  if(locked){box.className='tip-validation';box.textContent='Omgången är låst. Tips kan inte längre ändras.';button.disabled=true;return;}
@@ -880,9 +886,10 @@ function render(){
   const locked=isLocked();
   document.getElementById('tipFixtures').innerHTML=fixtures.map(({match:m,originalIndex})=>{
     const saved=predictionsByMatch.get(m.db_match_id);
-    const score=saved?`${saved.predicted_home}–${saved.predicted_away}`:(tipState[originalIndex]||'');
+    const homeValue=saved?String(saved.predicted_home):(tipState[originalIndex]?.split('–')[0]||'');
+    const awayValue=saved?String(saved.predicted_away):(tipState[originalIndex]?.split('–')[1]||'');
     const k=fmtKickoff(m.kickoff_utc);
-    return `<div class="match"><div class="team">${escapeHtml(m.home)}<small>(H)</small></div><div class="kickoff-meta"><strong>${k.time}</strong><span>${k.date}</span><input aria-label="Resultat ${escapeHtml(m.match)}" id="score-${originalIndex}" placeholder="–" value="${escapeHtml(score)}" ${locked?'disabled':''} oninput="tipState[${originalIndex}]=this.value;updateTipValidation()" style="width:72px;text-align:center;padding:8px 5px;margin-top:4px"></div><div class="team away">${escapeHtml(m.away)}<small>(B)</small></div></div>`;
+    return `<div class="match"><div class="team">${escapeHtml(m.home)}<small>(H)</small></div><div class="kickoff-meta"><strong>${k.time}</strong><span>${k.date}</span><div class="score-entry" style="display:flex;align-items:center;justify-content:center;gap:5px;margin-top:4px"><input type="number" inputmode="numeric" min="0" step="1" aria-label="${escapeHtml(m.home)} mål" id="score-home-${originalIndex}" placeholder="0" value="${escapeHtml(homeValue)}" ${locked?'disabled':''} oninput="updateTipScore(${originalIndex})" style="width:42px;text-align:center;padding:7px 3px"><span aria-hidden="true" style="font-weight:900;font-size:18px">–</span><input type="number" inputmode="numeric" min="0" step="1" aria-label="${escapeHtml(m.away)} mål" id="score-away-${originalIndex}" placeholder="0" value="${escapeHtml(awayValue)}" ${locked?'disabled':''} oninput="updateTipScore(${originalIndex})" style="width:42px;text-align:center;padding:7px 3px"></div></div><div class="team away">${escapeHtml(m.away)}<small>(B)</small></div></div>`;
   }).join('');
   const motMatch=roundMatches.find(m=>m.match_of_gw);
   const motName=motMatch?.match||'Match of the GW';
@@ -902,14 +909,14 @@ async function saveTips(){
   const msg=document.getElementById('saveMsg');
   if(!currentProfile){msg.textContent='Du måste vara inloggad för att spara tips.';return;}
   if(isLocked()){msg.textContent='Omgången är låst. Inga ändringar tillåts efter första avspark.';render();return;}
-  const values=roundMatches.map((m,i)=>({match:m,score:document.getElementById('score-'+i).value.trim()}));
+  const values=roundMatches.map((m,i)=>({match:m,score:getTipScore(i)}));
   const missingMatches=values.filter(v=>!/^\d+\s*[-–:]\s*\d+$/.test(v.score)).map(v=>v.match.home+' – '+v.match.away);
   if(missingMatches.length){msg.textContent='Du har glömt att tippa: '+missingMatches.join(', ')+'.';updateTipValidation();return;}
   const motMatch=roundMatches.find(m=>m.match_of_gw);
   const scorer=document.getElementById('scorerPick').value;
   if(!scorer){msg.textContent='Du har glömt att välja målskytt för Match of the GW.';updateTipValidation();return;}
   const rows=values.map(({match,score})=>{
-    const parts=score.split(/\s*[-–:]\s*/).map(Number);
+    const parts=score.split('–').map(Number);
     return {match_id:match.db_match_id,user_id:currentProfile.id,predicted_home:parts[0],predicted_away:parts[1],goalscorer_pick:match.match_of_gw?scorer:null,manual_goalscorer_pick:null};
   });
   const button=document.getElementById('saveTipsButton');button.disabled=true;msg.textContent='Sparar dina tips i databasen…';

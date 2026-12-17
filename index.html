@@ -115,6 +115,9 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 .final-rules{margin-top:18px}.final-rules h3{margin:0 0 9px}.final-rules ul{margin:0;padding-left:19px;color:#52635b;font-size:13px}
 @media(max-width:760px){.final-grid{grid-template-columns:1fr}}
 
+
+.history-intro{border-top:3px solid var(--green)}.history-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0}.history-person{background:#f4f7f5;border:1px solid #e5ebe7;border-radius:12px;padding:11px;min-width:0}.history-person strong{display:block;font-size:12px}.history-person b{display:block;font-size:22px;color:#155c40;font-variant-numeric:tabular-nums}.history-person small{color:#71808a;font-size:10px}.history-match{border:1px solid var(--line);border-radius:14px;padding:14px;margin:11px 0}.history-match-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.history-score{font-size:22px;font-weight:950;letter-spacing:-.04em;white-space:nowrap}.history-points-wrap{overflow-x:auto}.history-points{width:100%;border-collapse:collapse;min-width:500px}.history-points th,.history-points td{padding:8px 9px;border-bottom:1px solid #edf0ef;text-align:left;font-size:12px}.history-points th{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#84918b}.history-points td:last-child{font-weight:900;color:#155c40}.history-mot{font-size:9px;color:#98721d;font-weight:950;letter-spacing:.08em}@media(max-width:760px){.history-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.history-person:last-child{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -130,7 +133,7 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 </section>
 <section id="appView" class="hide">
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
-<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
+<nav><button class="active" data-tab="home" onclick="showTab('home',this)">Överblick</button><button data-tab="tips" onclick="showTab('tips',this)">Lämna tips</button><button data-tab="table" onclick="showTab('table',this)">Ställning</button><button data-tab="final" onclick="showTab('final',this)">Sluttabellen</button><button data-tab="history" onclick="showTab('history',this)">Historik</button><button id="adminTabButton" data-tab="admin" onclick="showTab('admin',this)" class="hide">Adminvy</button></nav>
 <section id="tab-home">
 <div class="stats">
 <div class="stat"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span></div>
@@ -150,6 +153,11 @@ nav button.active{background:var(--night);color:white;box-shadow:0 4px 10px #101
 <div class="card"><div class="bar"><div><h2>Lämna dina tips · <span id="tipsGameweekLabel">kommande omgång</span></h2><div class="muted" style="font-size:12px">Ange resultat i formatet hemmamål–bortamål.</div></div><span class="tag" id="tipsMatchCount">10 MATCHER</span></div><div id="tipFixtures"></div><div class="card" style="background:#f6f8f4;margin-top:14px;box-shadow:none"><h3>Match of the GW – målskytt</h3><div id="scorerMatch" class="muted" style="font-size:12px"></div><label class="field" for="scorerPick">Din målskyttsgissning</label><select id="scorerPick"><option value="">Välj målskytt från listan</option></select><p class="tiny">Listan innehåller spelarna från båda lagen i den förutbestämda Match of the GW.</p></div><button class="primary" onclick="saveTips()">Spara mina tips</button><p id="saveMsg" class="tiny"></p></div>
 </section>
 <section id="tab-table" class="hide"><div class="card"><h2>Aktuell ställning</h2><p class="muted" style="font-size:12px">Hämtas live från databasen · uppdateras när du öppnar sidan.</p><table class="table"><thead><tr><th>#</th><th>Deltagare</th><th>Match</th><th>GW-bonus</th><th>Målskytt</th><th>Totalt</th></tr></thead><tbody id="leaderboard"></tbody></table><div class="footer">Sluttabellstävlingen hålls separat och blandas inte med omgångspoängen.</div></div></section>
+<section id="tab-history" class="hide">
+<div class="card history-intro"><div class="bar"><div><h2>Historik · omgång för omgång</h2><p class="muted" style="font-size:13px;margin:0">Välj en spelad omgång och se slutresultat, poäng per match och varje deltagares total.</p></div><span class="tag">ARKIV</span></div>
+<label class="field" for="historyGameweekSelect">Välj spelomgång</label><select id="historyGameweekSelect" onchange="renderHistory()"><option value="">Hämtar omgångar…</option></select>
+<div id="historySummary" class="history-summary"></div><div id="historyContent"><p class="muted">Välj en omgång för att se matcherna.</p></div></div>
+</section>
 <section id="tab-final" class="hide">
 <div class="final-intro">
  <div class="final-status">● TÄVLINGEN AVGÖRS EFTER SÄSONGEN</div>
@@ -369,7 +377,43 @@ async function loadFinalTables(){
  }
 }
 
-function showTab(name,btn){['home','tips','table','final','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();}
+let historyCache=null;
+async function loadHistory(){
+ const select=document.getElementById('historyGameweekSelect'),content=document.getElementById('historyContent');
+ if(!currentProfile)return;
+ select.innerHTML='<option value="">Hämtar omgångar…</option>';content.innerHTML='<p class="muted">Hämtar historik…</p>';
+ try{
+  const [mr,tr,gr,pr,mp,wr]=await Promise.all([
+   supabaseClient.from('matches').select('id,gameweek_id,home_team_id,away_team_id,home_score,away_score,kickoff_at,match_of_gw').not('home_score','is',null).not('away_score','is',null).order('kickoff_at',{ascending:true}),
+   supabaseClient.from('teams').select('id,name'),supabaseClient.from('gameweeks').select('id,number'),
+   supabaseClient.from('profiles').select('id,display_name').eq('is_competitor',true),
+   supabaseClient.from('match_points').select('match_id,user_id,score_points,goalscorer_points'),
+   supabaseClient.from('gameweek_results').select('gameweek_id,user_id,points,is_winner,bonus_points')
+  ]);
+  const failed=[mr,tr,gr,pr,mp,wr].find(x=>x.error);if(failed)throw failed.error;
+  historyCache={matches:mr.data||[],teams:new Map((tr.data||[]).map(x=>[x.id,x.name])),weeks:new Map((gr.data||[]).map(x=>[x.id,x.number])),people:pr.data||[],points:mp.data||[],weekResults:wr.data||[]};
+  const available=[...new Set(historyCache.matches.map(m=>m.gameweek_id))].map(id=>({id,n:historyCache.weeks.get(id)})).filter(x=>x.n!=null).sort((a,b)=>a.n-b.n);
+  if(!available.length){select.innerHTML='<option value="">Ingen historik ännu</option>';content.innerHTML='<p class="muted">Inga färdigspelade matcher med registrerade resultat hittades.</p>';return;}
+  select.innerHTML=available.map(x=>`<option value="${x.id}">GW ${x.n}</option>`).join('');select.value=available[available.length-1].id;renderHistory();
+ }catch(error){console.error('Historiken kunde inte hämtas:',error);select.innerHTML='<option value="">Kunde inte hämta omgångar</option>';content.innerHTML='<p class="tiny">Kunde inte hämta historiken: '+escapeHtml(error.message||'Okänt fel')+'</p>';}
+}
+function renderHistory(){
+ const select=document.getElementById('historyGameweekSelect'),host=document.getElementById('historyContent'),summary=document.getElementById('historySummary');if(!historyCache||!select.value)return;
+ const id=select.value, matches=historyCache.matches.filter(m=>m.gameweek_id===id).sort((a,b)=>new Date(a.kickoff_at)-new Date(b.kickoff_at));
+ const people=historyCache.people, pointMap=new Map(historyCache.points.filter(p=>matches.some(m=>m.id===p.match_id)).map(p=>[p.match_id+'|'+p.user_id,p]));
+ const totals=new Map(people.map(p=>[p.id,{name:p.display_name||'Deltagare',match:0,scorer:0,bonus:0}]));
+ matches.forEach(m=>people.forEach(p=>{const x=pointMap.get(m.id+'|'+p.id);if(x){const t=totals.get(p.id);t.match+=Number(x.score_points)||0;t.scorer+=Number(x.goalscorer_points)||0;}}));
+ historyCache.weekResults.filter(x=>x.gameweek_id===id).forEach(x=>{const t=totals.get(x.user_id);if(t)t.bonus+=Number(x.bonus_points)||0;});
+ const ranked=[...totals.entries()].map(([id,t])=>({id,...t,total:t.match+t.scorer+t.bonus})).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'sv'));
+ summary.innerHTML=ranked.map((p,i)=>`<div class="history-person"><strong>${i+1}. ${escapeHtml(p.name)}</strong><b>${p.total} p</b><small>Matcher ${p.match} · Målskytt ${p.scorer} · Bonus ${p.bonus}</small></div>`).join('');
+ host.innerHTML=matches.map(m=>{
+  const home=historyCache.teams.get(m.home_team_id)||'Hemmalag',away=historyCache.teams.get(m.away_team_id)||'Bortalag';
+  const rows=people.map(p=>{const x=pointMap.get(m.id+'|'+p.id),score=Number(x?.score_points)||0,scorer=Number(x?.goalscorer_points)||0;return `<tr><td>${escapeHtml(p.display_name||'Deltagare')}</td><td>${score}</td><td>${scorer}</td><td>${score+scorer}</td></tr>`;}).join('');
+  return `<article class="history-match"><div class="history-match-head"><div><strong>${escapeHtml(home)} – ${escapeHtml(away)}</strong><div class="tiny">${new Date(m.kickoff_at).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})} ${m.match_of_gw?'<span class="history-mot">★ MATCH OF THE GW</span>':''}</div></div><div class="history-score">${m.home_score} – ${m.away_score}</div></div><div class="history-points-wrap"><table class="history-points"><thead><tr><th>Deltagare</th><th>Resultatpoäng</th><th>Målskytt</th><th>Summa</th></tr></thead><tbody>${rows}</tbody></table></div></article>`;
+ }).join('')||'<p class="muted">Inga färdigspelade matcher hittades i den här omgången.</p>';
+}
+
+function showTab(name,btn){['home','tips','table','final','history','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='admin'&&currentProfile?.role==='admin')loadAdminResults();if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
 async function loadAdminResults(){
  const host=document.getElementById('adminResultsList'); if(!host||currentProfile?.role!=='admin')return;

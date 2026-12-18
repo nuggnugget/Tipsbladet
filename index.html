@@ -570,15 +570,12 @@ async function loadSubmissionStatus(){
   const count=Number(data)||0;countEl.textContent=count+' av 5';tag.textContent=count===5?'ALLA HAR TIPPAT':count===0?'INVÄNTAR TIPS':'TIPS PÅGÅR';
   if(currentProfile?.role==='admin'){
    if(adminGwEl)adminGwEl.textContent=String(roundNumber);
-   const [pr,mr]=await Promise.all([
-    supabaseClient.from('profiles').select('id,display_name').eq('is_competitor',true),
-    supabaseClient.from('predictions').select('user_id,match_id,goalscorer_pick').in('match_id',roundMatches.map(m=>m.db_match_id))
-   ]);
-   if(pr.error)throw pr.error;if(mr.error)throw mr.error;
-   const mot=roundMatches.find(m=>m.match_of_gw);
-   const rows=(pr.data||[]).map(person=>{
-    const tips=(mr.data||[]).filter(x=>x.user_id===person.id);
-    const complete=tips.length===roundMatches.length&&!!tips.find(x=>x.match_id===mot?.db_match_id&&x.goalscorer_pick);
+   // Adminstatus hämtas via en skyddad RPC eftersom vanlig RLS
+   // avsiktligt hindrar läsning av andra deltagares tips före avspark.
+   const {data:statusRows,error:statusError}=await supabaseClient.rpc('admin_get_gameweek_submission_status',{p_gameweek_id:gameweekId});
+   if(statusError)throw statusError;
+   const rows=(statusRows||[]).map(person=>{
+    const complete=person.is_submitted===true;
     const label=person.display_name||'Deltagare';
     return `<div class="admin-fixture-row"><strong>${escapeHtml(label)}</strong><span class="tag" style="margin-left:auto">${complete?'✓ INSKICKAT':'○ INTE INSKICKAT'}</span></div>`;
    });

@@ -371,6 +371,28 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 .motgw-preview-image .motgw-hero-caption{padding:16px 9px 7px;font-size:8px;letter-spacing:.04em}
 .stat-motgw-preview .stat-click-hint{margin-top:5px}
 .stat-next-round .stat-click-hint{margin-top:5px}
+
+/* Admin: granska en deltagares tips före deadline */
+.admin-review-button{margin-left:10px;padding:7px 10px;font-size:10px;background:#203d31;color:#d7f0e0;border:1px solid #42634f;white-space:nowrap}
+.admin-review-button:hover{background:#2b5a43}
+.admin-review-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-review-row>strong{min-width:120px}
+.admin-review-modal-panel{width:min(980px,100%)}
+.admin-review-table-wrap{overflow:auto;max-height:65vh}
+.admin-review-table{width:100%;border-collapse:collapse;min-width:560px;font-size:12px}
+.admin-review-table th,.admin-review-table td{padding:10px 9px;border-bottom:1px solid #344650;text-align:left;vertical-align:middle}
+.admin-review-table th{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#aab8bf}
+.admin-review-table td:nth-child(2),.admin-review-table td:nth-child(3){white-space:nowrap;text-align:center}
+.admin-review-missing{color:#f0c66b;font-weight:800}
+.admin-review-ok{color:#9fe0bb;font-weight:800}
+.admin-review-summary{padding:11px 13px;border:1px solid #40534a;background:#1a3027;border-radius:11px;margin:0 0 12px;font-size:12px}
+html[data-theme="light"] .admin-review-modal-panel{background:#f5f8f7;color:#1a2930;border-color:#d6e0dc}
+html[data-theme="light"] .admin-review-table th,html[data-theme="light"] .admin-review-table td{border-color:#e4ebe8}
+html[data-theme="light"] .admin-review-table th{color:#687a80}
+html[data-theme="light"] .admin-review-summary{background:#eef4f0;border-color:#d5e2d9}
+html[data-theme="light"] .admin-review-button{background:#eaf2ed;color:#17583e;border-color:#b9d1c2}
+@media(max-width:600px){.admin-review-button{margin:8px 0 0;width:100%}.admin-review-row>strong{min-width:0}}
+
 .public-tips-modal-panel{width:min(1200px,100%)} .public-tips-modal-body{min-width:0;overflow:auto} .public-tips-modal-body .reveal-table-wrap{max-height:70vh;overflow:auto} .public-tips-modal-body .reveal-table{min-width:700px;width:100%;font-size:12px} .public-tips-modal-body .reveal-table th,.public-tips-modal-body .reveal-table td{padding:9px 10px} .stat-public-tips.public-tips-ready{cursor:pointer;transition:border-color .18s,transform .18s} .stat-public-tips.public-tips-ready:hover{border-color:#e8c66c!important;transform:translateY(-2px)} .stat-public-tips.public-tips-ready:focus-visible{outline:3px solid #e8c66c;outline-offset:3px} .motgw-modal{position:fixed;inset:0;z-index:3000;background:rgba(3,9,13,.82);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
 .motgw-modal.hide{display:none!important}
 .motgw-modal-panel{width:min(900px,100%);max-height:min(90vh,900px);overflow-y:auto;background:#15222c;color:#edf3f4;border:1px solid #3b4d57;border-radius:22px;box-shadow:0 28px 90px #0009;padding:22px}
@@ -955,6 +977,15 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 </div><div class="settings-section"><h3>Lämna feedback</h3><p class="muted" style="font-size:13px">Har du upptäckt något som inte fungerar eller har du ett förslag? Skriv direkt till administratören.</p><label class="field" for="feedbackMessage">Ditt meddelande</label><textarea id="feedbackMessage" class="feedback-textarea" maxlength="5000" placeholder="Skriv din feedback här…"></textarea><button type="button" class="primary" id="sendFeedbackButton" onclick="sendFeedback()">Skicka feedback</button><p id="feedbackSendMsg" class="tiny" role="status" aria-live="polite"></p></div><div class="settings-logout"><button id="logout" class="logout" type="button" onclick="logout()">Logga ut</button></div></div></div>
 <section id="tab-admin" class="hide">
 <div class="card" style="margin-bottom:16px"><div class="bar"><div><h2>Inlämningsstatus · GW <span id="adminSubmissionGameweek">–</span></h2><p class="muted" style="font-size:13px;margin:4px 0 0">Endast synligt för administratören. Deltagarna ser enbart totalsiffran, exempelvis 2 av 5.</p></div><button type="button" class="secondary" onclick="loadSubmissionStatus()">Uppdatera</button></div><div id="adminSubmissionPeople" class="admin-fixture-list"><p class="tiny">Laddar deltagarnas status…</p></div></div>
+<div id="adminReviewTipsModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="adminReviewTipsTitle" onclick="if(event.target===this)closeAdminReviewTips()">
+ <div class="motgw-modal-panel admin-review-modal-panel">
+  <div class="motgw-modal-head">
+   <div><div class="motgw-modal-kicker">TIPSBLADET · ENDAST ADMIN</div><h2 id="adminReviewTipsTitle">Granska tips</h2><p id="adminReviewTipsMeta" class="motgw-modal-meta">Hämtar deltagarens tips…</p></div>
+   <button type="button" class="motgw-modal-close" aria-label="Stäng" onclick="closeAdminReviewTips()">×</button>
+  </div>
+  <div id="adminReviewTipsBody"><p class="muted">Hämtar tips…</p></div>
+ </div>
+</div>
 <div class="card" style="margin-bottom:16px"><div class="bar"><div><h2>Senaste inloggning</h2><p class="muted" style="font-size:13px;margin:4px 0 0">Endast synligt för administratören. Registrering börjar efter att funktionen aktiverats.</p></div><button type="button" class="secondary" onclick="loadLoginActivity()">Uppdatera</button></div><div id="adminLoginActivity" class="admin-fixture-list"><p class="tiny">Laddar inloggningstider…</p></div></div>
 <div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newPassword',this)">◉</button></div><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
 <div class="card" style="grid-column:1/-1"><h2>Registrera matchresultat</h2><p class="muted" style="font-size:13px">Här visas matcher vars avspark har passerat. Fyll i slutresultatet för alla matcher. Målskyttar registreras endast för Match of the GW.</p><div id="adminResultsList" class="admin-fixture-list">Laddar spelade matcher…</div><p id="adminResultsMsg" class="tiny" aria-live="polite"></p></div>
@@ -1085,10 +1116,15 @@ async function loadSubmissionStatus(){
    const {data:statusRows,error:statusError}=await supabaseClient.rpc('admin_get_gameweek_submission_status',{p_gameweek_id:gameweekId});
    if(statusError)throw statusError;
    const people=statusRows||[];
-   const rows=people.map(person=>{
-    const complete=person.is_submitted===true;
+   // Hämta deltagarnas ID separat så att varje granskningsknapp kopplas
+   // till rätt konto. Själva tipsen hämtas senare via en admin-skyddad RPC.
+   const {data:profileRows,error:profileError}=await supabaseClient.from('profiles').select('id,display_name').eq('is_competitor',true).order('display_name');
+   if(profileError)throw profileError;
+   const statusByName=new Map(people.map(person=>[person.display_name,person.is_submitted===true]));
+   const rows=(profileRows||[]).map(person=>{
+    const complete=statusByName.get(person.display_name)===true;
     const label=person.display_name||'Deltagare';
-    return `<div class="admin-fixture-row"><strong>${escapeHtml(label)}</strong><span class="tag" style="margin-left:auto">${complete?'✓ INSKICKAT':'○ INTE INSKICKAT'}</span></div>`;
+    return `<div class="admin-fixture-row admin-review-row"><strong>${escapeHtml(label)}</strong><span class="tag">${complete?'✓ INSKICKAT':'○ INTE INSKICKAT'}</span><button type="button" class="admin-review-button" data-user-id="${escapeHtml(person.id)}" data-display-name="${escapeHtml(label)}" onclick="openAdminReviewTips(this.dataset.userId,this.dataset.displayName)">Granska tips</button></div>`;
    });
    if(adminPeopleEl)adminPeopleEl.innerHTML=rows.length?rows.join(''):'<p class="tiny">Inga deltagare hittades.</p>';
    // På Hem får endast administratören se vilka som skickat in. Övriga
@@ -1106,6 +1142,56 @@ async function loadSubmissionStatus(){
   if(adminPeopleEl&&currentProfile?.role==='admin')adminPeopleEl.innerHTML='<p class="tiny">Administratörslistan kunde inte hämtas. '+escapeHtml(error.message||String(error))+'</p>';
  }
 }
+
+function closeAdminReviewTips(){
+ const modal=document.getElementById('adminReviewTipsModal');
+ if(modal)modal.classList.add('hide');
+ document.body.style.overflow='';
+}
+async function openAdminReviewTips(userId,displayName){
+ // Frontendkontroll för UX; serverns RPC gör den faktiska behörighetskontrollen.
+ if(currentProfile?.role!=='admin'||!currentProfile?.id){return;}
+ const modal=document.getElementById('adminReviewTipsModal');
+ const title=document.getElementById('adminReviewTipsTitle');
+ const meta=document.getElementById('adminReviewTipsMeta');
+ const body=document.getElementById('adminReviewTipsBody');
+ if(!modal||!gameweekId||!userId)return;
+ title.textContent='Granska tips';
+ meta.textContent=displayName+' · GW '+roundNumber;
+ body.innerHTML='<p class="muted">Hämtar tips säkert från databasen…</p>';
+ modal.classList.remove('hide');document.body.style.overflow='hidden';
+ try{
+  const {data,error}=await supabaseClient.rpc('admin_get_participant_gameweek_predictions',{
+   p_gameweek_id:gameweekId,p_user_id:userId
+  });
+  if(error)throw error;
+  const rows=data||[];
+  if(!rows.length){
+   body.innerHTML='<div class="lock-message">Inga matcher eller tips kunde hämtas för den här omgången.</div>';
+   return;
+  }
+  let missing=0;
+  const tableRows=rows.map(match=>{
+   const hasScore=match.predicted_home!==null&&match.predicted_home!==undefined&&match.predicted_away!==null&&match.predicted_away!==undefined;
+   const needsScorer=match.match_of_gw===true;
+   const hasScorer=!!(match.goalscorer_pick&&String(match.goalscorer_pick).trim());
+   if(!hasScore)missing++;
+   if(needsScorer&&!hasScorer)missing++;
+   const score=hasScore?`${match.predicted_home}–${match.predicted_away}`:'Saknas';
+   const scorer=needsScorer?(hasScorer?escapeHtml(match.goalscorer_pick):'Saknas'):'—';
+   const state=hasScore&&(!needsScorer||hasScorer)?'<span class="admin-review-ok">Komplett</span>':'<span class="admin-review-missing">Ofullständigt</span>';
+   const date=match.kickoff_at?new Date(match.kickoff_at).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+   return `<tr><td><strong>${escapeHtml(match.home_team||'Hemmalag')} – ${escapeHtml(match.away_team||'Bortalag')}</strong>${needsScorer?'<div class="history-mot">★ MATCH OF THE GW</div>':''}<div class="tiny">${escapeHtml(date)}</div></td><td>${escapeHtml(score)}</td><td>${scorer}</td><td>${state}</td></tr>`;
+  }).join('');
+  const complete=missing===0;
+  body.innerHTML=`<div class="admin-review-summary">${complete?'<span class="admin-review-ok">✓ Alla tips är kompletta.</span>':'<span class="admin-review-missing">⚠ '+missing+' uppgift(er) saknas.</span>'} <span class="tiny">Kontrollen omfattar matchresultat för varje match samt målskytt i Match of the GW.</span></div><div class="admin-review-table-wrap"><table class="admin-review-table"><thead><tr><th>Match</th><th>Resultat</th><th>Målskytt</th><th>Status</th></tr></thead><tbody>${tableRows}</tbody></table></div>`;
+ }catch(error){
+  console.warn('Kunde inte granska deltagarens tips:',error);
+  body.innerHTML='<div class="lock-message">Kunde inte hämta tipsen. Kontrollera att adminfunktionen i Supabase har installerats. Ingen information har öppnats via vanlig läsbehörighet.</div>';
+ }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdminReviewTips();});
+
 function getTipScore(index){
  const home=document.getElementById('score-home-'+index)?.value.trim()||'';
  const away=document.getElementById('score-away-'+index)?.value.trim()||'';

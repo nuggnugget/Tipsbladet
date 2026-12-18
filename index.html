@@ -776,7 +776,22 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
  .top-right-brand .brand small{font-size:5px}
 }
 
-.gameweek-comments-card{margin-top:18px}
+.public-tips-heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.comments-open-button{border:1px solid rgba(214,190,115,.55);background:rgba(214,190,115,.12);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:11px;font-weight:850;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+.comments-open-button:hover{background:rgba(214,190,115,.22);border-color:#d6be73}
+.gameweek-comments-modal-panel{max-width:680px}
+.gameweek-comments-modal-content{padding-top:16px}
+.gameweek-comments-status{display:flex;justify-content:flex-end}
+.gameweek-comments-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.gameweek-comment-item{background:#f6f8f4;border:1px solid #e5ebe6;border-radius:12px;padding:12px 14px;min-width:0}
+.gameweek-comment-name{font-weight:850;font-size:13px;margin-bottom:4px;color:#18392d}
+.gameweek-comment-text{font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.gameweek-comment-help{margin:4px 0 12px;line-height:1.45}
+.gameweek-comment-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.gameweek-comment-actions button{padding:9px 14px}
+.gameweek-comment-editor textarea{font:inherit;border:1px solid #d6dfd9;border-radius:10px;padding:10px 12px;background:white;color:var(--ink)}
+.gameweek-comment-editor textarea:focus{outline:2px solid rgba(35,132,93,.2);border-color:var(--green2)}
+@media(max-width:600px){.gameweek-comments-list{grid-template-columns:1fr}.gameweek-comment-actions{align-items:flex-end}.public-tips-heading-actions{gap:6px}.comments-open-button{padding:6px 9px;font-size:10px}}
 .gameweek-comments-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
 .gameweek-comment-item{background:#f6f8f4;border:1px solid #e5ebe6;border-radius:12px;padding:12px 14px;min-width:0}
 .gameweek-comment-name{font-weight:850;font-size:13px;margin-bottom:4px;color:#18392d}
@@ -835,7 +850,7 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 <button type="button" class="stat stat-motgw-preview stat-clickable" onclick="openMatchOfGwModal()" aria-label="Öppna information om Match of the GW"><span class="motgw-preview-top"><b>★ MATCH OF THE GW</b><i id="motgwRound">KOMMANDE OMGÅNG</i></span><strong id="motgw">Hämtar match…</strong><span class="motgw-preview-image" id="motgwShowdown"><span class="motgw-loading">Matchbild hämtas…</span></span><small class="stat-click-hint">Klicka för matchinformation ↗</small></button>
 
 <div class="stat stat-public-tips" id="publicTipsCard">
-  <div class="public-tips-heading"><h2>Så har alla tippat</h2><span class="tag" id="publicTipsStatus">TIPSEN ÄR DOLDA</span></div>
+  <div class="public-tips-heading"><h2>Så har alla tippat</h2><div class="public-tips-heading-actions"><button type="button" class="comments-open-button" onclick="openGameweekCommentsModal()">Kommentarer</button><span class="tag" id="publicTipsStatus">TIPSEN ÄR DOLDA</span></div></div>
   <div class="muted public-tips-sub" id="publicTipsSub">Gissningarna publiceras automatiskt när omgången är låst.</div>
   <div class="submission-status"><div><strong id="submissionCount">– av 5</strong><small>har lämnat in kompletta tips till nästa omgång</small><div id="submissionPeople" class="submission-people"></div></div><span class="tag" id="submissionStatusTag">HÄMTAR STATUS</span></div>
   <div id="publicTipsBody"><div class="muted" style="font-size:13px">Före första avspark ser varje deltagare bara sina egna gissningar. Efter första avspark visas hela sammanställningen. Saknade matchresultat blir 0–0 och målskyttstipset lämnas tomt.</div></div>
@@ -846,9 +861,17 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 <div class="card home-feature-card home-newspaper-card" id="latestNewspaperCard"><div class="bar"><div><h2>Senaste numret av Tipsbladet</h2><div class="muted" style="font-size:12px">Nummer 15 · 16 december 2026</div></div><span class="tag">SENASTE NUMRET</span></div><div class="archive-feature"><a class="archive-cover" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener" aria-label="Läs Tipsbladet nummer 15"><img src="tidningen/omslag/nummer-15.jpg" alt="Omslaget till Tipsbladet nummer 15"></a><div class="archive-copy"><h3 style="color:white;margin:0 0 8px">David tar hem omgången – har han något större på gång?</h3><p style="color:#d8e0e2;font-size:13px">Pontus, Glenn och Erik summerar omgång 15. David vinner omgången med 20 poäng och kliver upp som tvåa i tävlingen.</p><a class="archive-read" style="background:#fff;color:#17232b" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener">Läs nummer 15 (PDF) ↗</a><button class="secondary" style="margin-left:7px" onclick="showTab('newspaper',document.querySelector('[data-tab=newspaper]'))">Till tidningsarkivet</button></div></div></div>
 <div class="card home-feature-card home-next-card"><div class="bar next-round-head"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div></div><div class="next-round-tools"><span class="tag" id="gwLockBadge">ÖPPEN</span></div></div><div id="homeFixtures"></div><button class="secondary home-tips-link" style="margin-top:14px" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button></div>
 </div>
-<div class="card gameweek-comments-card" id="gameweekCommentsCard">
-  <div class="bar"><div><h2>Veckans kommentarer</h2><div class="muted" id="gameweekCommentsMeta" style="font-size:12px">GW –</div></div><span class="tag" id="gameweekCommentsTag">INVÄNTAR DEADLINE</span></div>
-  <div id="gameweekCommentsList" class="gameweek-comments-list"><p class="muted">Kommentarerna blir synliga när omgången startar.</p></div>
+<div id="gameweekCommentsModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="gameweekCommentsTitle" onclick="if(event.target===this)closeGameweekCommentsModal()">
+ <div class="motgw-modal-panel gameweek-comments-modal-panel">
+  <div class="motgw-modal-head">
+   <div><div class="motgw-modal-kicker">TIPSBLADET · GEMENSKAP</div><h2 id="gameweekCommentsTitle">Veckans kommentarer</h2><p id="gameweekCommentsMeta" class="motgw-modal-meta">GW –</p></div>
+   <button type="button" class="motgw-modal-close" aria-label="Stäng" onclick="closeGameweekCommentsModal()">×</button>
+  </div>
+  <div id="gameweekCommentsCard" class="gameweek-comments-modal-content">
+   <div class="gameweek-comments-status"><span class="tag" id="gameweekCommentsTag">INVÄNTAR DEADLINE</span></div>
+   <div id="gameweekCommentsList" class="gameweek-comments-list"><p class="muted">Kommentarerna blir synliga när omgången startar.</p></div>
+  </div>
+ </div>
 </div>
 <div id="motgwModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="motgwModalTitle" onclick="if(event.target===this)closeMatchOfGwModal()">
  <div class="motgw-modal-panel">
@@ -1701,7 +1724,7 @@ function openPublicTipsModal(){
  modal.classList.remove('hide');document.body.style.overflow='hidden';
 }
 function closePublicTipsModal(){const modal=document.getElementById('publicTipsModal');if(modal){modal.classList.add('hide');document.body.style.overflow='';}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMatchOfGwModal();closePublicTipsModal();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMatchOfGwModal();closePublicTipsModal();closeGameweekCommentsModal();}});
 async function loadGameweekComments(){
   gameweekComments=[];myGameweekComment=null;gameweekCommentLoadError=null;
   commentsDisplayGameweekId=null;commentsDisplayGameweekNumber=null;
@@ -1732,6 +1755,17 @@ async function loadGameweekComments(){
     gameweekCommentLoadError=error;
     console.warn('Veckans kommentarer kunde inte hämtas. Kontrollera att SQL-migreringen är installerad:',error);
   }
+}
+function openGameweekCommentsModal(){
+  const modal=document.getElementById('gameweekCommentsModal');
+  if(!modal)return;
+  renderGameweekComments();
+  modal.classList.remove('hide');
+  document.body.style.overflow='hidden';
+}
+function closeGameweekCommentsModal(){
+  const modal=document.getElementById('gameweekCommentsModal');
+  if(modal){modal.classList.add('hide');document.body.style.overflow='';}
 }
 function renderGameweekComments(){
   const card=document.getElementById('gameweekCommentsCard');

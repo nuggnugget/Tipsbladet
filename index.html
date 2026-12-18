@@ -776,6 +776,17 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
  .top-right-brand .brand small{font-size:5px}
 }
 
+.gameweek-comments-card{margin-top:18px}
+.gameweek-comments-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.gameweek-comment-item{background:#f6f8f4;border:1px solid #e5ebe6;border-radius:12px;padding:12px 14px;min-width:0}
+.gameweek-comment-name{font-weight:850;font-size:13px;margin-bottom:4px;color:#18392d}
+.gameweek-comment-text{font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.gameweek-comment-help{margin:4px 0 12px;line-height:1.45}
+.gameweek-comment-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.gameweek-comment-actions button{padding:9px 14px}
+.gameweek-comment-editor textarea{font:inherit;border:1px solid #d6dfd9;border-radius:10px;padding:10px 12px;background:white;color:var(--ink)}
+.gameweek-comment-editor textarea:focus{outline:2px solid rgba(35,132,93,.2);border-color:var(--green2)}
+@media(max-width:600px){.gameweek-comments-list{grid-template-columns:1fr}.gameweek-comment-actions{align-items:flex-end}}
 </style>
 </head>
 <body>
@@ -835,6 +846,10 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 <div class="card home-feature-card home-newspaper-card" id="latestNewspaperCard"><div class="bar"><div><h2>Senaste numret av Tipsbladet</h2><div class="muted" style="font-size:12px">Nummer 15 · 16 december 2026</div></div><span class="tag">SENASTE NUMRET</span></div><div class="archive-feature"><a class="archive-cover" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener" aria-label="Läs Tipsbladet nummer 15"><img src="tidningen/omslag/nummer-15.jpg" alt="Omslaget till Tipsbladet nummer 15"></a><div class="archive-copy"><h3 style="color:white;margin:0 0 8px">David tar hem omgången – har han något större på gång?</h3><p style="color:#d8e0e2;font-size:13px">Pontus, Glenn och Erik summerar omgång 15. David vinner omgången med 20 poäng och kliver upp som tvåa i tävlingen.</p><a class="archive-read" style="background:#fff;color:#17232b" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener">Läs nummer 15 (PDF) ↗</a><button class="secondary" style="margin-left:7px" onclick="showTab('newspaper',document.querySelector('[data-tab=newspaper]'))">Till tidningsarkivet</button></div></div></div>
 <div class="card home-feature-card home-next-card"><div class="bar next-round-head"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div></div><div class="next-round-tools"><span class="tag" id="gwLockBadge">ÖPPEN</span></div></div><div id="homeFixtures"></div><button class="secondary home-tips-link" style="margin-top:14px" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button></div>
 </div>
+<div class="card gameweek-comments-card" id="gameweekCommentsCard">
+  <div class="bar"><div><h2>Veckans kommentarer</h2><div class="muted" id="gameweekCommentsMeta" style="font-size:12px">GW –</div></div><span class="tag" id="gameweekCommentsTag">INVÄNTAR DEADLINE</span></div>
+  <div id="gameweekCommentsList" class="gameweek-comments-list"><p class="muted">Kommentarerna blir synliga när omgången startar.</p></div>
+</div>
 <div id="motgwModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="motgwModalTitle" onclick="if(event.target===this)closeMatchOfGwModal()">
  <div class="motgw-modal-panel">
   <div class="motgw-modal-head"><div><div class="motgw-modal-kicker">★ MATCH OF THE GAMEWEEK</div><h2 id="motgwModalTitle">Match of the GW</h2><p id="motgwModalMeta" class="motgw-modal-meta">Senaste fem Premier League-matcherna</p></div><button type="button" class="motgw-modal-close" aria-label="Stäng" onclick="closeMatchOfGwModal()">×</button></div>
@@ -850,7 +865,16 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 </div>
 </section>
 <section id="tab-tips" class="hide">
-<div class="card"><div class="bar"><div><h2>Lämna dina tips · <span id="tipsGameweekLabel">kommande omgång</span></h2><div class="muted" style="font-size:12px">Ange resultat i formatet hemmamål–bortamål.</div></div><span class="tag" id="tipsMatchCount">10 MATCHER</span></div><div class="lock-message" style="margin:12px 0 16px"><strong>Så fungerar tipsen:</strong> Du kan lämna in dina tips och ändra dem hur många gånger du vill fram till omgångens första avspark. Det gäller även om du redan har sparat dina tips. Ändra matchresultaten och/eller målskytten i listan och klicka på <strong>Spara ändringar</strong>. När den första matchen startar låses hela omgången för alla – även om du inte har lämnat in några tips. Saknade matchresultat räknas då som 0–0 och saknat målskyttstips lämnas tomt.</div><div id="tipFixtures"></div><div class="card" style="background:#f6f8f4;margin-top:14px;box-shadow:none"><h3>Match of the GW – målskytt</h3><div id="scorerMatch" class="muted" style="font-size:12px"></div><label class="field" for="scorerPick">Din målskyttsgissning</label><select id="scorerPick" onchange="updateTipValidation()"><option value="">Välj målskytt från listan</option></select><p class="tiny">Listan innehåller spelarna från båda lagen i den förutbestämda Match of the GW.</p></div><div id="tipValidation" class="tip-validation" aria-live="polite">Fyll i alla 10 matchresultat och välj en målskytt för Match of the GW.</div><button class="primary" id="saveTipsButton" onclick="saveTips()" disabled>Spara mina tips</button><p id="saveMsg" class="tiny"></p></div>
+<div class="card"><div class="bar"><div><h2>Lämna dina tips · <span id="tipsGameweekLabel">kommande omgång</span></h2><div class="muted" style="font-size:12px">Ange resultat i formatet hemmamål–bortamål.</div></div><span class="tag" id="tipsMatchCount">10 MATCHER</span></div><div class="lock-message" style="margin:12px 0 16px"><strong>Så fungerar tipsen:</strong> Du kan lämna in dina tips och ändra dem hur många gånger du vill fram till omgångens första avspark. Det gäller även om du redan har sparat dina tips. Ändra matchresultaten och/eller målskytten i listan och klicka på <strong>Spara ändringar</strong>. När den första matchen startar låses hela omgången för alla – även om du inte har lämnat in några tips. Saknade matchresultat räknas då som 0–0 och saknat målskyttstips lämnas tomt.</div><div id="tipFixtures"></div><div class="card" style="background:#f6f8f4;margin-top:14px;box-shadow:none"><h3>Match of the GW – målskytt</h3><div id="scorerMatch" class="muted" style="font-size:12px"></div><label class="field" for="scorerPick">Din målskyttsgissning</label><select id="scorerPick" onchange="updateTipValidation()"><option value="">Välj målskytt från listan</option></select><p class="tiny">Listan innehåller spelarna från båda lagen i den förutbestämda Match of the GW.</p></div>
+<div class="card gameweek-comment-editor" style="background:#f6f8f4;margin-top:14px;box-shadow:none">
+  <h3>Veckans kommentar</h3>
+  <p class="tiny gameweek-comment-help">Skriv en kommentar till omgången! Dela en tanke, en förutsägelse eller en hälsning till de andra deltagarna. Det är helt frivilligt. Du kan skriva eller ändra din kommentar fram till omgångens första avspark. Därefter låses kommentaren och blir synlig för alla.</p>
+  <label class="field" for="gameweekCommentInput">Din kommentar</label>
+  <textarea id="gameweekCommentInput" maxlength="280" rows="3" placeholder="Vad tror du om omgången?" style="width:100%;resize:vertical" oninput="updateGameweekCommentState()"></textarea>
+  <div class="gameweek-comment-actions"><small id="gameweekCommentCount" class="tiny">0/280</small><button type="button" class="secondary" id="saveGameweekCommentButton" onclick="saveGameweekComment()">Spara kommentar</button></div>
+  <p id="gameweekCommentMsg" class="tiny" aria-live="polite"></p>
+</div>
+<div id="tipValidation" class="tip-validation" aria-live="polite">Fyll i alla 10 matchresultat och välj en målskytt för Match of the GW.</div><button class="primary" id="saveTipsButton" onclick="saveTips()" disabled>Spara mina tips</button><p id="saveMsg" class="tiny"></p></div>
 </section>
 <section id="tab-table" class="hide"><div class="card"><h2>Aktuell ställning</h2><p class="muted" style="font-size:12px">Hämtas live från databasen. Förändringen jämför placeringen med ställningen före den senast färdigspelade omgången.</p><table class="table"><thead><tr><th>#</th><th>Deltagare</th><th>Förändring</th><th>Match</th><th>GW-bonus</th><th>Målskytt</th><th>Totalt</th></tr></thead><tbody id="leaderboard"></tbody></table><div class="footer">Sluttabellstävlingen hålls separat och blandas inte med omgångspoängen.</div></div></section>
 <section id="tab-history" class="hide">
@@ -958,6 +982,13 @@ let roundLocked = false;
 let roundReleased = false;
 let firstKickoffAt = null;
 let gameweekId = null;
+let gameweekComments = [];
+let myGameweekComment = null;
+let gameweekCommentLoadError = null;
+let previousCompletedGameweekId = null;
+let previousCompletedGameweekNumber = null;
+let commentsDisplayGameweekId = null;
+let commentsDisplayGameweekNumber = null;
 let lockRefreshStarted = false;
 function updateGameweekCountdown(){
  // Lås även en sida som redan är öppen när den första matchen startar.
@@ -1093,6 +1124,13 @@ async function loadTipData(){
   const selected=candidateWeeks[0] || weeks.map(w=>({week:w,matches:allMatches.filter(m=>m.gameweek_id===w.id)})).filter(x=>x.matches.length).sort((a,b)=>b.week.number-a.week.number)[0];
   if(!selected || selected.matches.length!==10) throw new Error('Kunde inte hitta en kommande omgång med exakt 10 matcher i databasen.');
   gameweekId=selected.week.id; roundNumber=selected.week.number; dbMatches=selected.matches;
+  const previousCompleted=weeks.map(w=>({week:w,matches:allMatches.filter(m=>m.gameweek_id===w.id)}))
+    .filter(x=>x.week.number<roundNumber&&x.matches.length)
+    .map(x=>({...x,lastKickoff:Math.max(...x.matches.map(m=>Date.parse(m.kickoff_at)))}))
+    .filter(x=>x.lastKickoff<now)
+    .sort((a,b)=>b.week.number-a.week.number)[0];
+  previousCompletedGameweekId=previousCompleted?.week.id||null;
+  previousCompletedGameweekNumber=previousCompleted?.week.number||null;
   roundMatches=selected.matches.map(m=>({
     source_row:m.source_row, gameweek:roundNumber, db_match_id:m.id,
     home_team_id:m.home_team_id, away_team_id:m.away_team_id, kickoff_utc:m.kickoff_at, home:teams.get(m.home_team_id)||'Okänt lag',
@@ -1101,6 +1139,7 @@ async function loadTipData(){
   }));
   firstKickoffAt=Math.min(...selected.matches.map(m=>Date.parse(m.kickoff_at)));
   roundLocked=Date.now()>=firstKickoffAt;
+  await loadGameweekComments();
   document.getElementById('statGameweek').textContent=roundNumber;
   renderMatchOfGwCard();
   updateGameweekCountdown();
@@ -1663,6 +1702,94 @@ function openPublicTipsModal(){
 }
 function closePublicTipsModal(){const modal=document.getElementById('publicTipsModal');if(modal){modal.classList.add('hide');document.body.style.overflow='';}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMatchOfGwModal();closePublicTipsModal();}});
+async function loadGameweekComments(){
+  gameweekComments=[];myGameweekComment=null;gameweekCommentLoadError=null;
+  commentsDisplayGameweekId=null;commentsDisplayGameweekNumber=null;
+  if(!gameweekId||!currentProfile)return;
+  try{
+    // Keep the last completed round's comments visible until somebody submits
+    // tips for the new round. Once the new round starts, its comments take over.
+    let submissions=0;
+    if(!isLocked()){
+      const {data,error}=await supabaseClient.rpc('get_gameweek_submission_count',{p_gameweek_id:gameweekId});
+      if(error)throw error;
+      submissions=Number(data)||0;
+    }
+    const useCurrentRound=isLocked()||submissions>0||!previousCompletedGameweekId;
+    commentsDisplayGameweekId=useCurrentRound?gameweekId:previousCompletedGameweekId;
+    commentsDisplayGameweekNumber=useCurrentRound?roundNumber:previousCompletedGameweekNumber;
+    const [displayResult,ownResult]=await Promise.all([
+      supabaseClient.from('gameweek_comments').select('id,user_id,comment,updated_at,profiles(display_name)')
+        .eq('gameweek_id',commentsDisplayGameweekId).order('updated_at',{ascending:true}),
+      supabaseClient.from('gameweek_comments').select('id,user_id,comment,updated_at')
+        .eq('gameweek_id',gameweekId).eq('user_id',currentProfile.id).maybeSingle()
+    ]);
+    if(displayResult.error)throw displayResult.error;
+    if(ownResult.error)throw ownResult.error;
+    gameweekComments=displayResult.data||[];
+    myGameweekComment=ownResult.data||null;
+  }catch(error){
+    gameweekCommentLoadError=error;
+    console.warn('Veckans kommentarer kunde inte hämtas. Kontrollera att SQL-migreringen är installerad:',error);
+  }
+}
+function renderGameweekComments(){
+  const card=document.getElementById('gameweekCommentsCard');
+  const list=document.getElementById('gameweekCommentsList');
+  const meta=document.getElementById('gameweekCommentsMeta');
+  const tag=document.getElementById('gameweekCommentsTag');
+  if(!card||!list)return;
+  meta.textContent=`GW ${commentsDisplayGameweekNumber||roundNumber||'–'}`;
+  if(!isLocked()&&commentsDisplayGameweekId===gameweekId){
+    tag.textContent='INVÄNTAR DEADLINE';
+    list.innerHTML='<p class="muted">Kommentarerna för den nya omgången blir synliga när första matchen startar.</p>';
+    return;
+  }
+  tag.textContent='PUBLICERADE';
+  if(gameweekCommentLoadError){list.innerHTML='<p class="muted">Kommentarerna kunde inte hämtas. Databasfunktionen behöver aktiveras.</p>';return;}
+  if(!gameweekComments.length){list.innerHTML='<p class="muted">Inga kommentarer har publicerats för den här omgången ännu.</p>';return;}
+  list.innerHTML=gameweekComments.map(c=>{
+    const name=c.profiles?.display_name||'Deltagare';
+    return `<article class="gameweek-comment-item"><div class="gameweek-comment-name">${escapeHtml(name)}</div><div class="gameweek-comment-text">${escapeHtml(c.comment||'')}</div></article>`;
+  }).join('');
+}
+function renderGameweekCommentEditor(){
+  const input=document.getElementById('gameweekCommentInput');
+  const button=document.getElementById('saveGameweekCommentButton');
+  const msg=document.getElementById('gameweekCommentMsg');
+  if(!input||!button)return;
+  if(document.activeElement!==input)input.value=myGameweekComment?.comment||'';
+  const locked=isLocked();
+  input.disabled=locked;
+  button.disabled=locked||!!gameweekCommentLoadError;
+  button.textContent=myGameweekComment?'Spara ändring':'Spara kommentar';
+  if(msg&&!msg.textContent)msg.textContent=locked?'Deadline har passerat. Kommentaren är låst.':(gameweekCommentLoadError?'Kommentarsfunktionen behöver aktiveras i databasen.':'');
+  updateGameweekCommentState();
+}
+function updateGameweekCommentState(){
+  const input=document.getElementById('gameweekCommentInput');
+  const count=document.getElementById('gameweekCommentCount');
+  const button=document.getElementById('saveGameweekCommentButton');
+  if(!input)return;
+  if(count)count.textContent=`${input.value.length}/280`;
+  if(button)button.disabled=isLocked()||!!gameweekCommentLoadError||!input.value.trim()||input.value.trim().length>280;
+}
+async function saveGameweekComment(){
+  const input=document.getElementById('gameweekCommentInput');
+  const msg=document.getElementById('gameweekCommentMsg');
+  const button=document.getElementById('saveGameweekCommentButton');
+  if(!currentProfile||!gameweekId){msg.textContent='Du måste vara inloggad för att skriva en kommentar.';return;}
+  if(isLocked()){msg.textContent='Deadline har passerat. Kommentaren är låst.';renderGameweekCommentEditor();return;}
+  const comment=input.value.trim();
+  if(!comment){msg.textContent='Skriv en kommentar innan du sparar.';return;}
+  button.disabled=true;msg.textContent='Sparar kommentaren…';
+  const {error}=await supabaseClient.from('gameweek_comments').upsert({gameweek_id:gameweekId,user_id:currentProfile.id,comment,updated_at:new Date().toISOString()},{onConflict:'gameweek_id,user_id'});
+  if(error){console.error('Kunde inte spara veckans kommentar:',error);msg.textContent=error.message?.includes('locked')?'Omgången hann starta. Kommentaren är låst.':'Kommentaren kunde inte sparas: '+error.message;button.disabled=isLocked();return;}
+  await loadGameweekComments();
+  msg.textContent='Din kommentar är sparad! Den publiceras när omgången startar.';
+  renderGameweekComments();renderGameweekCommentEditor();
+  msg.textContent='Din kommentar är sparad! Den publiceras när omgången startar.';
+}
 function render(){
   if(!roundMatches.length){document.getElementById('homeFixtures').innerHTML='<p class=\"tiny\">Matcher kunde inte hämtas från databasen.</p>';document.getElementById('tipFixtures').innerHTML='';return;}
   const fixtures=chronologicalFixtures();
@@ -1690,6 +1817,8 @@ function render(){
   updateTipValidation();
   document.getElementById('saveMsg').textContent=locked?'Första matchen har startat. Det går inte längre att ändra tips.':(savedCount===roundMatches.length?'Dina tips är sparade i databasen. Du kan ändra dem fram till första avspark.':(savedCount?`${savedCount} av ${roundMatches.length} tips hämtade från databasen.`:'Fyll i samtliga resultat innan du sparar.'));
   renderPublicTips();
+  renderGameweekComments();
+  renderGameweekCommentEditor();
 }
 async function saveTips(){
   const msg=document.getElementById('saveMsg');

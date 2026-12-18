@@ -757,6 +757,12 @@ async function restoreExistingSession(){
       return;
     }
     currentProfile=profileData;currentUser=profileData.display_name;
+    // Registrera en första känd tid för redan sparade sessioner utan att skriva över
+    // en tidigare riktig inloggning vid varje sidladdning.
+    try{
+      const {error:baselineLoginError}=await supabaseClient.rpc('record_my_login_if_missing');
+      if(baselineLoginError) console.warn('Kunde inte registrera första sessionstillfället:',baselineLoginError.message||baselineLoginError);
+    }catch(baselineLoginError){console.warn('Kunde inte registrera första sessionstillfället:',baselineLoginError);}
     Object.keys(tipState).forEach(k=>delete tipState[k]);
     document.getElementById('loginView').classList.add('hide');
     document.getElementById('sessionLoading').classList.add('hide');

@@ -517,7 +517,18 @@ html[data-theme="light"] .stat-public-tips .submission-status small{color:#52636
 #tab-home .home-next-card .kickoff-meta span{font-size:9px}
 #tab-home .home-next-card .home-tips-link{padding:9px 11px;font-size:11px}
 @media(max-width:760px){
- #tab-home .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tab-home .home-feature-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ #tab-home .home-feature-card{padding:16px;border-radius:16px}
+ #tab-home .home-feature-card .bar h2{font-size:18px;line-height:1.2}
+ #tab-home .home-feature-card .bar .muted{font-size:12px!important;line-height:1.4}
+ #tab-home .home-feature-card .tag{font-size:9px;padding:5px 9px}
+ #tab-home .home-newspaper-card .archive-feature{grid-template-columns:90px minmax(0,1fr);gap:12px;padding:10px}
+ #tab-home .home-newspaper-card .archive-cover{width:90px;min-height:120px}
+ #tab-home .home-newspaper-card .archive-copy h3{font-size:14px!important;line-height:1.3}
+ #tab-home .home-newspaper-card .archive-copy p{font-size:12px!important;line-height:1.4;display:block}
+ #tab-home .home-newspaper-card .archive-read,
+ #tab-home .home-newspaper-card .archive-copy button{font-size:10px;padding:8px}
+
  #tab-home .home-feature-card{padding:10px;border-radius:14px}
  #tab-home .home-feature-card .bar{align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px}
  #tab-home .home-feature-card .bar h2{font-size:13px;line-height:1.2}
@@ -529,14 +540,15 @@ html[data-theme="light"] .stat-public-tips .submission-status small{color:#52636
  #tab-home .home-newspaper-card .archive-copy p{font-size:9px!important;line-height:1.3;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
  #tab-home .home-newspaper-card .archive-read,
  #tab-home .home-newspaper-card .archive-copy button{display:flex;width:100%;margin:4px 0 0!important;padding:6px 4px;font-size:8px;line-height:1.2;white-space:normal;text-align:center}
- #tab-home .home-next-card .match{grid-template-columns:minmax(0,1fr) 42px;grid-template-rows:auto auto;gap:3px 5px;padding:7px 0}
- #tab-home .home-next-card .match .team{font-size:9px;line-height:1.2;text-align:left;overflow-wrap:anywhere}
- #tab-home .home-next-card .match .team:first-child{grid-column:1;grid-row:1}
- #tab-home .home-next-card .match .team.away{grid-column:1;grid-row:2}
- #tab-home .home-next-card .match .kickoff-meta{grid-column:2;grid-row:1 / span 2;align-self:center}
- #tab-home .home-next-card .kickoff-meta strong{font-size:9px}
- #tab-home .home-next-card .kickoff-meta span{font-size:7px;white-space:normal}
- #tab-home .home-next-card .home-tips-link{width:100%;padding:7px 5px;font-size:9px;white-space:normal}
+ #tab-home .home-next-card .match{grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr);grid-template-rows:auto;gap:8px;padding:12px 0}
+ #tab-home .home-next-card .match .team{font-size:12px;line-height:1.25;overflow-wrap:anywhere;gap:6px}
+ #tab-home .home-next-card .match .team.home{grid-column:1;grid-row:1;justify-content:flex-end;text-align:right}
+ #tab-home .home-next-card .match .team.away{grid-column:3;grid-row:1;justify-content:flex-start;text-align:left}
+ #tab-home .home-next-card .match .kickoff-meta{grid-column:2;grid-row:1;align-self:center}
+ #tab-home .home-next-card .kickoff-meta strong{font-size:11px}
+ #tab-home .home-next-card .kickoff-meta span{font-size:9px;white-space:normal}
+ #tab-home .home-next-card #homeFixtures .club-crest{width:22px;height:22px;flex-basis:22px}
+ #tab-home .home-next-card .home-tips-link{width:100%;padding:9px;font-size:11px;white-space:normal}
 }
 @media(max-width:360px){
  #tab-home .home-feature-grid{gap:6px}
@@ -1878,6 +1890,10 @@ function premierLeagueClubBadge(teamName){
  const key=String(teamName||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   .toLowerCase().replace(/&/g,' and ').replace(/\b(fc|afc)\b/g,' ')
   .replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+ // Coventrys Premier League-ID ger en trasig bild i den aktuella badge-tjänsten.
+ if(key==='coventry city' || key==='coventry'){
+  return 'https://logo-index.com/wp-content/uploads/2026/06/coventry-city.svg';
+ }
  const id=PREMIER_LEAGUE_BADGE_IDS[key];
  return id?`https://resources.premierleague.com/premierleague/badges/50/t${id}.png`:'';
 }

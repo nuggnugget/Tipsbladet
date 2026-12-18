@@ -371,7 +371,7 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 .motgw-preview-image .motgw-hero-caption{padding:16px 9px 7px;font-size:8px;letter-spacing:.04em}
 .stat-motgw-preview .stat-click-hint{margin-top:5px}
 .stat-next-round .stat-click-hint{margin-top:5px}
-.motgw-modal{position:fixed;inset:0;z-index:3000;background:rgba(3,9,13,.82);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.public-tips-modal-panel{width:min(1200px,100%)} .public-tips-modal-body{min-width:0;overflow:auto} .public-tips-modal-body .reveal-table-wrap{max-height:70vh;overflow:auto} .public-tips-modal-body .reveal-table{min-width:700px;width:100%;font-size:12px} .public-tips-modal-body .reveal-table th,.public-tips-modal-body .reveal-table td{padding:9px 10px} .stat-public-tips.public-tips-ready{cursor:pointer;transition:border-color .18s,transform .18s} .stat-public-tips.public-tips-ready:hover{border-color:#e8c66c!important;transform:translateY(-2px)} .stat-public-tips.public-tips-ready:focus-visible{outline:3px solid #e8c66c;outline-offset:3px} .motgw-modal{position:fixed;inset:0;z-index:3000;background:rgba(3,9,13,.82);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
 .motgw-modal.hide{display:none!important}
 .motgw-modal-panel{width:min(900px,100%);max-height:min(90vh,900px);overflow-y:auto;background:#15222c;color:#edf3f4;border:1px solid #3b4d57;border-radius:22px;box-shadow:0 28px 90px #0009;padding:22px}
 .motgw-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #344650;padding-bottom:15px;margin-bottom:16px}
@@ -406,6 +406,39 @@ html[data-theme="light"] .motgw-form-row{border-color:#e4ebe8}
 html[data-theme="light"] .motgw-form-row.latest{background:#eef4f0}
 html[data-theme="light"] .motgw-form-opponent{color:#26383e}
 html[data-theme="light"] .motgw-modal-meta,html[data-theme="light"] .motgw-form-sub,html[data-theme="light"] .motgw-form-date,html[data-theme="light"] .motgw-no-results,html[data-theme="light"] .motgw-modal-foot{color:#687a80}
+
+
+/* Compact "Så har alla tippat" tile beside Match of the GW */
+.stat-public-tips{
+ display:flex;flex-direction:column;box-sizing:border-box;min-width:0;min-height:328px;max-height:328px;
+ padding:12px;background:linear-gradient(145deg,#172832,#101b23)!important;border-color:#354750!important;
+ color:#f4f7f5!important;overflow:hidden;text-align:left;
+}
+.public-tips-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.public-tips-heading h2{font-size:clamp(13px,1.35vw,17px);line-height:1.2;margin:2px 0 0;color:#f4f7f5;letter-spacing:-.03em}
+.public-tips-heading .tag{flex-shrink:0}
+.stat-public-tips .public-tips-sub{font-size:10px;line-height:1.35;margin:7px 0;color:#aab8bd}
+.stat-public-tips .submission-status{padding:9px 10px;margin:0 0 8px;gap:6px;background:#1d2c35!important;border-color:#354750!important;color:#f4f7f5!important}
+.stat-public-tips .submission-status strong{font-size:22px;color:#f4f7f5!important;letter-spacing:-.04em}
+.stat-public-tips .submission-status small{display:block;font-size:9px;line-height:1.25;color:#aab8bd}
+.stat-public-tips .submission-status .tag{font-size:8px}
+.stat-public-tips #publicTipsBody{flex:1;min-height:0;overflow:auto;font-size:10px;line-height:1.35;color:#d4dfe2}
+.stat-public-tips #publicTipsBody .lock-message{padding:9px!important;margin:0!important;font-size:10px!important;line-height:1.4}
+.stat-public-tips .reveal-table-wrap{max-height:100%;overflow:auto}
+.stat-public-tips .reveal-table{font-size:9px;min-width:420px}
+.stat-public-tips .reveal-table th,.stat-public-tips .reveal-table td{padding:4px 5px}
+html[data-theme="light"] .stat-public-tips{background:linear-gradient(145deg,#f4f7f5,#eaf0ed)!important;border-color:#d5dfd9!important;color:#24333a!important}
+html[data-theme="light"] .public-tips-heading h2{color:#24333a}
+html[data-theme="light"] .stat-public-tips .public-tips-sub,html[data-theme="light"] .stat-public-tips #publicTipsBody{color:#52636b}
+html[data-theme="light"] .stat-public-tips .submission-status{background:#e8efeb!important;border-color:#d5dfd9!important;color:#24333a!important}
+html[data-theme="light"] .stat-public-tips .submission-status strong{color:#24333a!important}
+html[data-theme="light"] .stat-public-tips .submission-status small{color:#52636b}
+@media(max-width:700px){
+ .stat-public-tips{min-height:260px;max-height:260px;padding:9px 8px}
+ .public-tips-heading{gap:4px}
+ .public-tips-heading h2{font-size:12px}
+ .stat-public-tips .submission-status{padding:7px}
+}
 </style>
 </head>
 <body>
@@ -445,14 +478,14 @@ html[data-theme="light"] .motgw-modal-meta,html[data-theme="light"] .motgw-form-
 <button type="button" class="stat stat-next-round stat-clickable" onclick="scrollToNextRound()" aria-label="Gå till nästa omgångs matcher"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span><div class="stat-countdown" aria-label="Nedräkning till nästa omgång"><b id="countDays">–</b><i>d</i><b id="countHours">–</b><i>h</i><b id="countMinutes">–</b><i>m</i><b id="countSeconds">–</b><i>s</i></div><small id="countdownDeadline">Deadline: hämtar avsparkstid…</small><small class="stat-click-hint">Klicka för att se matcherna ↓</small></button>
 <button type="button" class="stat stat-motgw-preview stat-clickable" onclick="openMatchOfGwModal()" aria-label="Öppna information om Match of the GW"><span class="motgw-preview-top"><b>★ MATCH OF THE GW</b><i id="motgwRound">KOMMANDE OMGÅNG</i></span><strong id="motgw">Hämtar match…</strong><span class="motgw-preview-image" id="motgwShowdown"><span class="motgw-loading">Matchbild hämtas…</span></span><small class="stat-click-hint">Klicka för matchinformation ↗</small></button>
 
-</div>
-
-<div class="card reveal-card" id="publicTipsCard">
-  <div class="bar"><div><h2>Så har alla tippat</h2><div class="muted" id="publicTipsSub" style="font-size:12px">Gissningarna publiceras automatiskt när omgången är låst.</div></div><span class="tag" id="publicTipsStatus">TIPSEN ÄR DOLDA</span></div>
+<div class="stat stat-public-tips" id="publicTipsCard">
+  <div class="public-tips-heading"><h2>Så har alla tippat</h2><span class="tag" id="publicTipsStatus">TIPSEN ÄR DOLDA</span></div>
+  <div class="muted public-tips-sub" id="publicTipsSub">Gissningarna publiceras automatiskt när omgången är låst.</div>
   <div class="submission-status"><div><strong id="submissionCount">– av 5</strong><small>har lämnat in kompletta tips till nästa omgång</small><div id="submissionPeople" class="submission-people"></div></div><span class="tag" id="submissionStatusTag">HÄMTAR STATUS</span></div>
   <div id="publicTipsBody"><div class="muted" style="font-size:13px">Före första avspark ser varje deltagare bara sina egna gissningar. Efter första avspark visas hela sammanställningen. Saknade matchresultat blir 0–0 och målskyttstipset lämnas tomt.</div></div>
 </div>
 
+</div>
 <div class="card" id="latestNewspaperCard"><div class="bar"><div><h2>Senaste numret av Tipsbladet</h2><div class="muted" style="font-size:12px">Nummer 15 · 16 december 2026</div></div><span class="tag">SENASTE NUMRET</span></div><div class="archive-feature"><a class="archive-cover" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener" aria-label="Läs Tipsbladet nummer 15"><img src="tidningen/omslag/nummer-15.jpg" alt="Omslaget till Tipsbladet nummer 15"></a><div class="archive-copy"><h3 style="color:white;margin:0 0 8px">David tar hem omgången – har han något större på gång?</h3><p style="color:#d8e0e2;font-size:13px">Pontus, Glenn och Erik summerar omgång 15. David vinner omgången med 20 poäng och kliver upp som tvåa i tävlingen.</p><a class="archive-read" style="background:#fff;color:#17232b" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener">Läs nummer 15 (PDF) ↗</a><button class="secondary" style="margin-left:7px" onclick="showTab('newspaper',document.querySelector('[data-tab=newspaper]'))">Till tidningsarkivet</button></div></div></div>
 
 <div class="grid">
@@ -464,6 +497,12 @@ html[data-theme="light"] .motgw-modal-meta,html[data-theme="light"] .motgw-form-
   <div class="motgw-modal-head"><div><div class="motgw-modal-kicker">★ MATCH OF THE GAMEWEEK</div><h2 id="motgwModalTitle">Match of the GW</h2><p id="motgwModalMeta" class="motgw-modal-meta">Senaste fem Premier League-matcherna</p></div><button type="button" class="motgw-modal-close" aria-label="Stäng" onclick="closeMatchOfGwModal()">×</button></div>
   <div id="motgwModalBody" class="motgw-modal-body"><p class="muted">Hämtar lagens form…</p></div>
   <div class="motgw-modal-foot">Statistiken hämtas från Tipsbladets registrerade Premier League-resultat.</div>
+ </div>
+</div>
+<div id="publicTipsModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="publicTipsModalTitle" onclick="if(event.target===this)closePublicTipsModal()">
+ <div class="motgw-modal-panel public-tips-modal-panel">
+  <div class="motgw-modal-head"><div><div class="motgw-modal-kicker">TIPSBLADET · GEMENSAM SAMMANSTÄLLNING</div><h2 id="publicTipsModalTitle">Så har alla tippat</h2><p id="publicTipsModalMeta" class="motgw-modal-meta">Alla deltagares tips för omgången</p></div><button type="button" class="motgw-modal-close" aria-label="Stäng" onclick="closePublicTipsModal()">×</button></div>
+  <div id="publicTipsModalBody" class="public-tips-modal-body"></div>
  </div>
 </div>
 </section>
@@ -1156,6 +1195,8 @@ function renderPublicTips(){
   const status=document.getElementById('publicTipsStatus');
   const sub=document.getElementById('publicTipsSub');
   const body=document.getElementById('publicTipsBody');
+  const card=document.getElementById('publicTipsCard');
+  if(card){card.classList.remove('public-tips-ready');card.removeAttribute('role');card.removeAttribute('tabindex');card.removeAttribute('aria-label');card.removeAttribute('onclick');card.removeAttribute('onkeydown');}
   const badge=document.getElementById('gwLockBadge');
   badge.textContent=locked?'LÅST':'ÖPPEN';
   const firstKickoffIso=firstKickoffAt?new Date(firstKickoffAt).toISOString():new Date().toISOString();
@@ -1179,6 +1220,14 @@ function renderPublicTips(){
     return `<tr class="${scorer?'motgw-row':''}"><td>${scorer?'★ ':''}${escapeHtml(m.home)} – ${escapeHtml(m.away)}${scorer?'<div class="reveal-scorers">Match of the GW · målskyttstips under resultatet</div>':''}</td>${cells}</tr>`;
   }).join('');
   body.innerHTML=`<div class="reveal-table-wrap"><table class="reveal-table">${head}<tbody>${rows}</tbody></table></div>`;
+  if(card){
+   card.classList.add('public-tips-ready');
+   card.setAttribute('role','button');
+   card.setAttribute('tabindex','0');
+   card.setAttribute('aria-label','Öppna hela sammanställningen: Så har alla tippat');
+   card.setAttribute('onclick','openPublicTipsModal()');
+   card.setAttribute('onkeydown',"if(event.key==='Enter'||event.key===' '){event.preventDefault();openPublicTipsModal();}");
+  }
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const MOTGW_CLUB_MEDIA={
@@ -1256,7 +1305,21 @@ function openMatchOfGwModal(){
  modal.classList.remove('hide');document.body.style.overflow='hidden';
 }
 function closeMatchOfGwModal(){const modal=document.getElementById('motgwModal');if(modal){modal.classList.add('hide');document.body.style.overflow='';}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMatchOfGwModal();});
+function openPublicTipsModal(){
+ if(!roundReleased||!isLocked())return;
+ const modal=document.getElementById('publicTipsModal');
+ const modalBody=document.getElementById('publicTipsModalBody');
+ const previewBody=document.getElementById('publicTipsBody');
+ if(!modal||!modalBody||!previewBody)return;
+ modalBody.innerHTML=previewBody.innerHTML;
+ const title=document.getElementById('publicTipsModalTitle');
+ const meta=document.getElementById('publicTipsModalMeta');
+ if(title)title.textContent='Så har alla tippat';
+ if(meta)meta.textContent=`GW ${roundNumber||'–'} · Alla deltagares tips · Omgången är låst`;
+ modal.classList.remove('hide');document.body.style.overflow='hidden';
+}
+function closePublicTipsModal(){const modal=document.getElementById('publicTipsModal');if(modal){modal.classList.add('hide');document.body.style.overflow='';}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMatchOfGwModal();closePublicTipsModal();}});
 function render(){
   if(!roundMatches.length){document.getElementById('homeFixtures').innerHTML='<p class=\"tiny\">Matcher kunde inte hämtas från databasen.</p>';document.getElementById('tipFixtures').innerHTML='';return;}
   const fixtures=chronologicalFixtures();

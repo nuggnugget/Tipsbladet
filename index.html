@@ -1857,17 +1857,27 @@ function renderPublicTips(){
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 // Premier League-klubbarnas officiella badge-ID:n och vanliga databasnamn.
+// Klubbmärken hämtas utifrån lagets namn varje gång en omgång renderas.
+// Listan innehåller samtliga 20 klubbar i Premier League 2026/27 samt äldre
+// klubbnamn/alias så att historiska matcher också kan visas korrekt.
 const PREMIER_LEAGUE_BADGE_IDS={
  'arsenal':3,'aston villa':7,'bournemouth':91,'afc bournemouth':91,
- 'brentford':94,'brighton':36,'brighton and hove albion':36,'burnley':90,
- 'chelsea':8,'crystal palace':31,'everton':11,'fulham':54,'leeds':2,'leeds united':2,
- 'liverpool':14,'manchester city':43,'man city':43,'manchester united':1,'man utd':1,
- 'newcastle':4,'newcastle united':4,'nottingham forest':17,'sunderland':56,
- 'tottenham':6,'tottenham hotspur':6,'west ham':21,'west ham united':21,
- 'wolverhampton wanderers':39,'wolves':39
+ 'brentford':94,'brighton':36,'brighton and hove albion':36,
+ 'chelsea':8,'coventry':134,'coventry city':134,'crystal palace':31,
+ 'everton':11,'fulham':54,'hull':88,'hull city':88,
+ 'ipswich':57,'ipswich town':57,'leeds':2,'leeds united':2,
+ 'liverpool':14,'manchester city':43,'man city':43,
+ 'manchester united':1,'man utd':1,'newcastle':4,'newcastle united':4,
+ 'nottingham forest':17,'sunderland':56,'sunderland afc':56,
+ 'tottenham':6,'tottenham hotspur':6,
+ // Tidigare Premier League-klubbar – behålls för historik och äldre matcher.
+ 'burnley':90,'leicester':13,'leicester city':13,'southampton':20,
+ 'west ham':21,'west ham united':21,'wolverhampton wanderers':39,'wolves':39
 };
 function premierLeagueClubBadge(teamName){
- const key=String(teamName||'').toLowerCase().replace(/&/g,'and').replace(/\b(fc|afc)\b/g,'').replace(/\s+/g,' ').trim();
+ const key=String(teamName||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .toLowerCase().replace(/&/g,' and ').replace(/\b(fc|afc)\b/g,' ')
+  .replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const id=PREMIER_LEAGUE_BADGE_IDS[key];
  return id?`https://resources.premierleague.com/premierleague/badges/50/t${id}.png`:'';
 }

@@ -573,7 +573,20 @@ let roundLocked = false;
 let roundReleased = false;
 let firstKickoffAt = null;
 let gameweekId = null;
+let lockRefreshStarted = false;
 function updateGameweekCountdown(){
+ // Lås även en sida som redan är öppen när den första matchen startar.
+ if(!roundLocked&&Number.isFinite(firstKickoffAt)&&Date.now()>=firstKickoffAt){
+  roundLocked=true;
+  if(!lockRefreshStarted){
+   lockRefreshStarted=true;
+   if(roundMatches.length)render();
+   // Hämtar den låsta omgångens slutliga status och visar tipsen enligt befintligt flöde.
+   if(currentProfile&&gameweekId){
+    loadTipData().then(()=>render()).catch(error=>console.warn('Kunde inte uppdatera omgången efter avspark:',error));
+   }
+  }
+ }
  const deadline=document.getElementById('countdownDeadline');
  const ids=['countDays','countHours','countMinutes','countSeconds'];
  if(!deadline)return;
@@ -590,7 +603,7 @@ function updateGameweekCountdown(){
  if(card){const label=card.querySelector('span');if(label)label.textContent=remaining>0?'NÄSTA OMGÅNG':'OMGÅNGEN HAR STARTAT';}
 }
 setInterval(updateGameweekCountdown,1000);
-function isLocked(){return roundLocked;}
+function isLocked(){return roundLocked||(Number.isFinite(firstKickoffAt)&&Date.now()>=firstKickoffAt);}
 function chronologicalFixtures(){return roundMatches.map((match,originalIndex)=>({match,originalIndex})).sort((a,b)=>Date.parse(a.match.kickoff_utc)-Date.parse(b.match.kickoff_utc));}
 async function recordMyLogin(){
  try{
@@ -1262,8 +1275,10 @@ function render(){
   scorerSelect.innerHTML='<option value="">Välj målskytt från listan</option>';
   scorerOptionsFromDb.forEach(player=>{const option=document.createElement('option');option.value=player.player_name;option.textContent=player.player_name;scorerSelect.appendChild(option);});
   scorerSelect.value=savedMot?.goalscorer_pick||'';scorerSelect.disabled=locked;
-  const saveButton=document.getElementById('saveTipsButton');saveButton.textContent=locked?'Omgången är låst':'Spara mina tips';updateTipValidation();
+  const saveButton=document.getElementById('saveTipsButton');
   const savedCount=predictionsByMatch.size;
+  saveButton.textContent=locked?'Omgången är låst':(savedCount?'Spara ändringar':'Spara mina tips');
+  updateTipValidation();
   document.getElementById('saveMsg').textContent=locked?'Första matchen har startat. Det går inte längre att ändra tips.':(savedCount===roundMatches.length?'Dina tips är sparade i databasen. Du kan ändra dem fram till första avspark.':(savedCount?`${savedCount} av ${roundMatches.length} tips hämtade från databasen.`:'Fyll i samtliga resultat innan du sparar.'));
   renderPublicTips();
 }

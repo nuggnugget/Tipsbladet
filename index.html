@@ -75,6 +75,13 @@ body.menu-open{overflow:hidden}
 @media(max-width:520px){.match{grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);gap:6px}.kickoff-meta strong{font-size:11px}.kickoff-meta span{font-size:9px}}
 .team{text-align:right;font-size:13px;font-weight:800}
 .team.away{text-align:left}
+/* Klubbloggor i matchlistan under Nästa omgång */
+#tab-home .home-next-card #homeFixtures .team{display:flex;align-items:center;gap:7px;min-width:0;}
+#tab-home .home-next-card #homeFixtures .team.home{justify-content:flex-end;}
+#tab-home .home-next-card #homeFixtures .team.away{justify-content:flex-start;}
+#tab-home .home-next-card #homeFixtures .club-crest{width:24px;height:24px;flex:0 0 24px;object-fit:contain;}
+#tab-home .home-next-card #homeFixtures .team-name{min-width:0;overflow-wrap:anywhere;}
+@media(max-width:520px){#tab-home .home-next-card #homeFixtures .club-crest{width:19px;height:19px;flex-basis:19px}#tab-home .home-next-card #homeFixtures .team{gap:4px}}
 .score input{text-align:center;padding:9px 4px;font-weight:900;background:#f6f8f7}
 .team small{display:block;color:#829087;font-size:9px;font-weight:900;letter-spacing:.08em;margin-top:3px}.star{color:#9a741c;font-size:10px;font-weight:950;letter-spacing:.12em}
 .hide{display:none!important}
@@ -968,7 +975,8 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 <article class="archive-item"><a href="tidningen/special.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/special.jpg" alt="Omslag Tipsbladet Special" loading="lazy"></a><strong>Tipsbladet Special</strong><p class="tiny">Landslagsuppehållet</p><a href="tidningen/special.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
 </div></div></section>
 <div id="feedbackInboxOverlay" class="settings-overlay hide" role="dialog" aria-modal="true" aria-labelledby="feedbackInboxTitle" onclick="if(event.target===this)closeFeedbackInbox()"><div class="settings-panel"><div class="settings-head"><div><h2 id="feedbackInboxTitle">Inkorg</h2><p class="muted" style="font-size:12px;margin:4px 0 0">Nya tips och feedback</p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="secondary" id="enableAdminNotifications" onclick="enableAdminNotifications()">Aktivera notiser</button><button type="button" class="secondary" onclick="loadFeedbackInbox()">Uppdatera</button><button class="settings-close" type="button" aria-label="Stäng inkorg" onclick="closeFeedbackInbox()">×</button></div></div><div id="feedbackInbox"><p class="tiny">Laddar feedback…</p></div></div></div>
-<div id="settingsOverlay" class="settings-overlay hide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" onclick="if(event.target===this)closeSettings()"><div class="settings-panel"><div class="settings-head"><div><h2 id="settingsTitle">Inställningar</h2><p class="muted" style="font-size:12px;margin:4px 0 0">Utseende och kontoinställningar</p></div><button class="settings-close" type="button" aria-label="Stäng inställningar" onclick="closeSettings()">×</button></div><div class="settings-section"><div class="settings-theme-row"><div><strong>Utseende</strong><p class="muted" style="font-size:12px;margin:4px 0 0">Välj ljust eller mörkt läge.</p></div><div class="theme-control"><span class="theme-label" id="themeLabel">Mörkt</span><button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Växla mellan mörkt och ljust läge" onclick="toggleTheme()"><span class="knob" id="themeKnob" aria-hidden="true">☾</span></button></div></div></div><div class="settings-section">
+<div id="pushConsentModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="pushConsentTitle"><div class="motgw-modal-panel" style="max-width:440px"><div class="motgw-modal-head"><div><div class="motgw-modal-kicker">TIPSBLADET · NOTISER</div><h2 id="pushConsentTitle">Vill du få notifieringar?</h2><p class="motgw-modal-meta">Få besked om viktiga händelser i tävlingen, till exempel när tipsen låses eller resultaten publiceras.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="primary" id="pushConsentEnable" onclick="answerPushConsent(true)">Aktivera notifieringar</button><button type="button" class="secondary" onclick="answerPushConsent(false)">Inte nu</button></div><p id="pushConsentMsg" class="tiny" role="status" aria-live="polite"></p></div></div>
+<div id="settingsOverlay" class="settings-overlay hide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" onclick="if(event.target===this)closeSettings()"><div class="settings-panel"><div class="settings-head"><div><h2 id="settingsTitle">Inställningar</h2><p class="muted" style="font-size:12px;margin:4px 0 0">Utseende och kontoinställningar</p></div><button class="settings-close" type="button" aria-label="Stäng inställningar" onclick="closeSettings()">×</button></div><div class="settings-section"><div class="settings-theme-row"><div><strong>Utseende</strong><p class="muted" style="font-size:12px;margin:4px 0 0">Välj ljust eller mörkt läge.</p></div><div class="theme-control"><span class="theme-label" id="themeLabel">Mörkt</span><button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Växla mellan mörkt och ljust läge" onclick="toggleTheme()"><span class="knob" id="themeKnob" aria-hidden="true">☾</span></button></div></div></div><div class="settings-section"><h3>Notifieringar</h3><p class="muted" style="font-size:13px">Välj om Tipsbladet får skicka pushnotiser till den här enheten. Du kan ändra dig när som helst.</p><div class="settings-theme-row"><div><strong id="pushPreferenceLabel">Notifieringar av</strong><p id="pushPreferenceHelp" class="muted" style="font-size:12px;margin:4px 0 0">Hämtar inställning…</p></div><button type="button" class="secondary" id="pushSettingsButton" onclick="togglePushFromSettings()">Aktivera</button></div><p id="pushSettingsMsg" class="tiny" role="status" aria-live="polite"></p></div><div class="settings-section">
 <h3>Mitt konto</h3><p class="muted" style="font-size:13px">Byt ditt lösenord utan e-postadress. Ditt nuvarande lösenord kontrolleras innan ändringen genomförs.</p>
 <label class="field" for="currentAccountPassword">Nuvarande lösenord</label><div class="password-wrap"><input id="currentAccountPassword" type="password" autocomplete="current-password" placeholder="Ditt nuvarande lösenord"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('currentAccountPassword',this)">◉</button></div>
 <label class="field" for="newAccountPassword">Nytt lösenord</label><div class="password-wrap"><input id="newAccountPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newAccountPassword',this)">◉</button></div>
@@ -976,6 +984,7 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 <button class="primary" id="changePasswordButton" onclick="changeOwnPassword()">Byt lösenord</button><p id="changePasswordMsg" class="tiny" role="status" aria-live="polite"></p>
 </div><div class="settings-section"><h3>Lämna feedback</h3><p class="muted" style="font-size:13px">Har du upptäckt något som inte fungerar eller har du ett förslag? Skriv direkt till administratören.</p><label class="field" for="feedbackMessage">Ditt meddelande</label><textarea id="feedbackMessage" class="feedback-textarea" maxlength="5000" placeholder="Skriv din feedback här…"></textarea><button type="button" class="primary" id="sendFeedbackButton" onclick="sendFeedback()">Skicka feedback</button><p id="feedbackSendMsg" class="tiny" role="status" aria-live="polite"></p></div><div class="settings-logout"><button id="logout" class="logout" type="button" onclick="logout()">Logga ut</button></div></div></div>
 <section id="tab-admin" class="hide">
+<div class="card" style="margin-bottom:16px;border-top:3px solid #263b47"><h2>Skicka pushnotis</h2><p class="muted" style="font-size:13px">Skicka ett eget meddelande till alla deltagare eller välj en eller flera mottagare. Endast deltagare som aktiverat notifieringar får pushnotisen.</p><label class="field" for="adminPushTitle">Rubrik</label><input id="adminPushTitle" maxlength="80" placeholder="Exempel: Dags att tippa!" autocomplete="off"><label class="field" for="adminPushBody">Meddelande</label><textarea id="adminPushBody" maxlength="240" rows="3" placeholder="Skriv ditt meddelande här…"></textarea><label class="field" for="adminPushRecipients">Mottagare</label><select id="adminPushRecipients" multiple size="5" style="width:100%;min-height:110px"><option value="__all__">Alla deltagare</option></select><p class="tiny">Håll Ctrl (Windows) eller ⌘ (Mac) för att välja flera. På mobil: tryck på mottagarna.</p><button type="button" class="primary" id="adminPushSendButton" onclick="sendAdminPushNotification()">Skicka pushnotis</button><button type="button" class="secondary" style="margin-left:8px" onclick="loadPushRecipients()">Uppdatera mottagare</button><p id="adminPushSendMsg" class="tiny" role="status" aria-live="polite"></p></div>
 <div class="card" style="margin-bottom:16px"><div class="bar"><div><h2>Inlämningsstatus · GW <span id="adminSubmissionGameweek">–</span></h2><p class="muted" style="font-size:13px;margin:4px 0 0">Endast synligt för administratören. Deltagarna ser enbart totalsiffran, exempelvis 2 av 5.</p></div><button type="button" class="secondary" onclick="loadSubmissionStatus()">Uppdatera</button></div><div id="adminSubmissionPeople" class="admin-fixture-list"><p class="tiny">Laddar deltagarnas status…</p></div></div>
 <div id="adminReviewTipsModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="adminReviewTipsTitle" onclick="if(event.target===this)closeAdminReviewTips()">
  <div class="motgw-modal-panel admin-review-modal-panel">
@@ -1007,7 +1016,7 @@ function applyTheme(theme){
  try{localStorage.setItem('tipsbladet-theme',selected);}catch(e){}
 }
 function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
-function openSettings(){const overlay=document.getElementById('settingsOverlay');if(overlay){overlay.classList.remove('hide');document.body.style.overflow='hidden';}}
+function openSettings(){const overlay=document.getElementById('settingsOverlay');if(overlay){overlay.classList.remove('hide');document.body.style.overflow='hidden';refreshTipsPushSettings();}}
 function closeSettings(){const overlay=document.getElementById('settingsOverlay');if(overlay){overlay.classList.add('hide');document.body.style.overflow='';}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();closeFeedbackInbox();}});
 (function initTheme(){let saved='dark';try{saved=localStorage.getItem('tipsbladet-theme')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',saved==='light'?'light':'dark');})();
@@ -1326,6 +1335,97 @@ async function changeOwnPassword(){
   button.disabled=false;
 }
 
+// --- Tipsbladet Web Push: klientregistrering och deltagarinställningar ---
+const TIPS_PUSH_PUBLIC_VAPID_KEY = 'BMsyZcwT08ULDXyJpAVAmX4U0_WiZUBPZynIYh3eHn1xuLrqXgegUlXlzZpQjiOEDm5XaEv0uyZ2zzAK9pUAf5I';
+let tipsPushRegistration = null;
+function tipsPushSupported(){return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;}
+function tipsUrl(path){return new URL(path, window.location.origin + '/Tipsbladet/').toString();}
+function tipsBase64UrlToBytes(value){const padding='='.repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function getTipsPushRegistration(){
+ if(!tipsPushSupported()) throw new Error('Den här webbläsaren stöder inte pushnotiser.');
+ if(!tipsPushRegistration) tipsPushRegistration=await navigator.serviceWorker.register('/Tipsbladet/sw.js',{scope:'/Tipsbladet/'});
+ return tipsPushRegistration;
+}
+async function saveTipsPushPreference(enabled,promptStatus){
+ const payload={user_id:currentProfile.id,enabled,prompt_status:promptStatus,updated_at:new Date().toISOString()};
+ const {error}=await supabaseClient.from('notification_preferences').upsert(payload,{onConflict:'user_id'});
+ if(error) throw error;
+}
+async function createTipsPushSubscription(){
+ const registration=await getTipsPushRegistration();
+ let subscription=await registration.pushManager.getSubscription();
+ if(!subscription) subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tipsBase64UrlToBytes(TIPS_PUSH_PUBLIC_VAPID_KEY)});
+ const json=subscription.toJSON();
+ const {error}=await supabaseClient.from('push_subscriptions').upsert({user_id:currentProfile.id,endpoint:json.endpoint,p256dh:json.keys?.p256dh,auth:json.keys?.auth,user_agent:navigator.userAgent,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+ if(error) throw error;
+ await saveTipsPushPreference(true,'accepted');
+ return subscription;
+}
+async function removeTipsPushSubscription(){
+ if(tipsPushSupported()){
+  const registration=await getTipsPushRegistration();
+  const subscription=await registration.pushManager.getSubscription();
+  if(subscription){
+   const endpoint=subscription.endpoint;
+   await subscription.unsubscribe();
+   const {error}=await supabaseClient.from('push_subscriptions').delete().eq('endpoint',endpoint);
+   if(error) throw error;
+  }
+ }
+ await saveTipsPushPreference(false,'accepted');
+}
+async function refreshTipsPushSettings(){
+ const label=document.getElementById('pushPreferenceLabel');const help=document.getElementById('pushPreferenceHelp');const button=document.getElementById('pushSettingsButton');
+ if(!label||!help||!button||!currentProfile)return;
+ try{
+  const {data,error}=await supabaseClient.from('notification_preferences').select('enabled,prompt_status').eq('user_id',currentProfile.id).maybeSingle();
+  if(error) throw error;
+  const enabled=!!data?.enabled;
+  label.textContent=enabled?'Notifieringar på':'Notifieringar av';
+  help.textContent=!tipsPushSupported()?'Webbläsaren stöder inte pushnotiser.':(Notification.permission==='denied'?'Tillåt notifieringar i webbläsarens inställningar.':'Inställningen gäller den här enheten.');
+  button.textContent=enabled?'Stäng av':'Aktivera';button.disabled=!tipsPushSupported() || (Notification.permission==='denied'&&!enabled);
+ }catch(error){label.textContent='Inställningen kunde inte hämtas';help.textContent='Kontrollera att push-tabellerna har skapats i Supabase.';button.disabled=true;console.warn('Pushinställning kunde inte läsas:',error);}
+}
+async function maybeShowPushConsent(){
+ if(!currentProfile||currentProfile.role==='admin'&&!currentProfile.is_competitor)return;
+ try{
+  const {data,error}=await supabaseClient.from('notification_preferences').select('enabled,prompt_status').eq('user_id',currentProfile.id).maybeSingle();
+  if(error) throw error;
+  if(!data||data.prompt_status==='not_asked'){
+   if(tipsPushSupported()&&Notification.permission!=='denied') document.getElementById('pushConsentModal')?.classList.remove('hide');
+   else await saveTipsPushPreference(false,'declined');
+  }
+ }catch(error){console.warn('Kunde inte kontrollera notifieringsfrågan:',error);}
+}
+async function answerPushConsent(accept){
+ const msg=document.getElementById('pushConsentMsg');const enable=document.getElementById('pushConsentEnable');
+ if(!accept){try{await saveTipsPushPreference(false,'declined');document.getElementById('pushConsentModal')?.classList.add('hide');}catch(error){msg.textContent='Kunde inte spara valet. Försök igen.';}return;}
+ if(enable)enable.disabled=true;msg.textContent='Aktiverar…';
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted'){await saveTipsPushPreference(false,'declined');msg.textContent='Notifieringar tillåts inte i webbläsaren. Du kan ändra detta i webbläsarens inställningar.';setTimeout(()=>document.getElementById('pushConsentModal')?.classList.add('hide'),1800);return;}
+  await createTipsPushSubscription();
+  msg.textContent='Klart! Du kan ändra detta i Inställningar.';
+  await refreshTipsPushSettings();setTimeout(()=>document.getElementById('pushConsentModal')?.classList.add('hide'),900);
+ }catch(error){msg.textContent='Det gick inte att aktivera notifieringar: '+(error.message||String(error));console.error('Pushaktivering misslyckades:',error);}
+ finally{if(enable)enable.disabled=false;}
+}
+async function togglePushFromSettings(){
+ const button=document.getElementById('pushSettingsButton');const msg=document.getElementById('pushSettingsMsg');if(!currentProfile)return;
+ button.disabled=true;msg.textContent='Sparar…';
+ try{
+  const {data,error}=await supabaseClient.from('notification_preferences').select('enabled').eq('user_id',currentProfile.id).maybeSingle();if(error)throw error;
+  if(data?.enabled){await removeTipsPushSubscription();msg.textContent='Notifieringar är avstängda på den här enheten.';}
+  else{
+   if(!tipsPushSupported())throw new Error('Webbläsaren stöder inte pushnotiser.');
+   const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Tillåt notifieringar i webbläsaren först.');
+   await createTipsPushSubscription();msg.textContent='Notifieringar är aktiverade.';
+  }
+ }catch(error){msg.textContent=error.message||String(error);}
+ finally{button.disabled=false;await refreshTipsPushSettings();}
+}
+// --- Slut Web Push-klient ---
+
 async function login(){
   const username=document.getElementById('username').value.trim().toLowerCase();
   const password=document.getElementById('password').value;
@@ -1349,8 +1449,8 @@ async function login(){
   document.getElementById('welcome').textContent='Hej, '+currentUser+'!';
   document.getElementById('userLabel').textContent=currentUser;
   document.getElementById('adminTabButton').classList.toggle('hide',profileData.role!=='admin');document.getElementById('adminInboxTrigger').classList.toggle('hide',profileData.role!=='admin');
-  if(profileData.role==='admin') startAdminNotifications();
-  button.disabled=false;try{await loadTipData();}catch(tipError){console.error('Kunde inte läsa omgångens tipsdata:',tipError);document.getElementById('saveMsg').textContent='Kunde inte läsa omgångens matcher från databasen: '+(tipError.message||tipError);}render();await loadLeaderboard();
+  if(profileData.role==='admin'){startAdminNotifications();loadPushRecipients();}
+  button.disabled=false;maybeShowPushConsent();try{await loadTipData();}catch(tipError){console.error('Kunde inte läsa omgångens tipsdata:',tipError);document.getElementById('saveMsg').textContent='Kunde inte läsa omgångens matcher från databasen: '+(tipError.message||tipError);}render();await loadLeaderboard();
 }
 async function restoreExistingSession(){
   const msg=document.getElementById('loginMsg');
@@ -1380,7 +1480,8 @@ async function restoreExistingSession(){
     document.getElementById('welcome').textContent='Hej, '+currentUser+'!';
     document.getElementById('userLabel').textContent=currentUser;
     document.getElementById('adminTabButton').classList.toggle('hide',profileData.role!=='admin');document.getElementById('adminInboxTrigger').classList.toggle('hide',profileData.role!=='admin');
-    if(profileData.role==='admin') startAdminNotifications();
+    if(profileData.role==='admin'){startAdminNotifications();loadPushRecipients();}
+    maybeShowPushConsent();
     showTab(getLastVisitedTab(),null);
     try{await loadTipData();}catch(tipError){console.error('Kunde inte läsa omgångens tipsdata:',tipError);document.getElementById('saveMsg').textContent='Kunde inte läsa omgångens matcher från databasen: '+(tipError.message||tipError);}
     render();
@@ -1434,6 +1535,33 @@ async function refreshAdminNotificationBadge(){
   if(trigger){trigger.title=n?`Inkorg – ${n} olästa`:'Inkorg';trigger.setAttribute('aria-label',n?`Inkorg, ${n} olästa`:'Inkorg');}
  }catch(error){console.warn('Kunde inte uppdatera inkorgsräknaren:',error);}
 }
+async function loadPushRecipients(){
+ const select=document.getElementById('adminPushRecipients');if(!select||currentProfile?.role!=='admin')return;
+ try{
+  const {data,error}=await supabaseClient.from('profiles').select('id,display_name,role,is_competitor').order('display_name');
+  if(error)throw error;
+  const people=(data||[]).filter(p=>p.is_competitor===true);
+  select.innerHTML='<option value="__all__">Alla deltagare</option>'+people.map(p=>`<option value="${p.id}">${String(p.display_name||'Deltagare').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');
+ }catch(e){const msg=document.getElementById('adminPushSendMsg');if(msg)msg.textContent='Kunde inte hämta deltagarna: '+(e.message||e);}
+}
+async function sendAdminPushNotification(){
+ const title=document.getElementById('adminPushTitle')?.value.trim()||'';
+ const body=document.getElementById('adminPushBody')?.value.trim()||'';
+ const select=document.getElementById('adminPushRecipients');const msg=document.getElementById('adminPushSendMsg');const button=document.getElementById('adminPushSendButton');
+ if(currentProfile?.role!=='admin'){if(msg)msg.textContent='Endast administratören kan skicka pushnotiser.';return;}
+ if(!title||!body){msg.textContent='Fyll i både rubrik och meddelande.';return;}
+ const selected=Array.from(select?.selectedOptions||[]).map(o=>o.value);
+ const recipients=selected.includes('__all__')||selected.length===0?'all':selected;
+ button.disabled=true;msg.textContent='Skickar…';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('send-push',{body:{title,body,recipients}});
+  if(error)throw error;
+  msg.textContent=`Klart. Skickade: ${data?.sent??0}. Ej skickade: ${data?.failed??0}. Mottagare utan aktiverade notifieringar får inget meddelande.`;
+  document.getElementById('adminPushTitle').value='';document.getElementById('adminPushBody').value='';
+ }catch(e){msg.textContent='Kunde inte skicka: '+(e.message||String(e))+'. Kontrollera att Edge Function är driftsatt.';}
+ finally{button.disabled=false;}
+}
+
 function showAdminBrowserNotification(item){
  if(!('Notification' in window)||Notification.permission!=='granted')return;
  const title=item.event_type==='feedback'?'Ny feedback i Tipsbladet':'Nya tips har lämnats i Tipsbladet';
@@ -1727,7 +1855,27 @@ function renderPublicTips(){
   }
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const MOTGW_CLUB_MEDIA={
+
+// Premier League-klubbarnas officiella badge-ID:n och vanliga databasnamn.
+const PREMIER_LEAGUE_BADGE_IDS={
+ 'arsenal':3,'aston villa':7,'bournemouth':91,'afc bournemouth':91,
+ 'brentford':94,'brighton':36,'brighton and hove albion':36,'burnley':90,
+ 'chelsea':8,'crystal palace':31,'everton':11,'fulham':54,'leeds':2,'leeds united':2,
+ 'liverpool':14,'manchester city':43,'man city':43,'manchester united':1,'man utd':1,
+ 'newcastle':4,'newcastle united':4,'nottingham forest':17,'sunderland':56,
+ 'tottenham':6,'tottenham hotspur':6,'west ham':21,'west ham united':21,
+ 'wolverhampton wanderers':39,'wolves':39
+};
+function premierLeagueClubBadge(teamName){
+ const key=String(teamName||'').toLowerCase().replace(/&/g,'and').replace(/\b(fc|afc)\b/g,'').replace(/\s+/g,' ').trim();
+ const id=PREMIER_LEAGUE_BADGE_IDS[key];
+ return id?`https://resources.premierleague.com/premierleague/badges/50/t${id}.png`:'';
+}
+function homeRoundTeamHtml(teamName,side){
+ const crest=premierLeagueClubBadge(teamName);
+ const logo=crest?`<img class="club-crest" src="${crest}" alt="" loading="lazy" decoding="async">`:'';
+ return `<div class="team ${side}">${side==='home'?`<span class="team-name">${escapeHtml(teamName)}</span>${logo}`:`${logo}<span class="team-name">${escapeHtml(teamName)}</span>`}</div>`;
+}const MOTGW_CLUB_MEDIA={
  'arsenal':{crest:'https://resources.premierleague.com/premierleague/badges/50/t3.png',star:'Martin Ødegaard',photo:'https://img.uefa.com/imgml/TP/players/1/2026/cutoff/250081341.webp'},
  'manchester united':{crest:'https://resources.premierleague.com/premierleague/badges/50/t1.png',star:'Bruno Fernandes',photo:'https://dynamic-crop-cdn.scoreplay.io/472/4896330/media_102559977_102167101.jpg?f=center&fmt=webp&h=981&w=720'},
  'man utd':{crest:'https://resources.premierleague.com/premierleague/badges/50/t1.png',star:'Bruno Fernandes',photo:'https://dynamic-crop-cdn.scoreplay.io/472/4896330/media_102559977_102167101.jpg?f=center&fmt=webp&h=981&w=720'}
@@ -1919,7 +2067,7 @@ async function saveGameweekComment(){
 function render(){
   if(!roundMatches.length){document.getElementById('homeFixtures').innerHTML='<p class=\"tiny\">Matcher kunde inte hämtas från databasen.</p>';document.getElementById('tipFixtures').innerHTML='';return;}
   const fixtures=chronologicalFixtures();
-  document.getElementById('homeFixtures').innerHTML=fixtures.map(({match:m})=>{const k=fmtKickoff(m.kickoff_utc);return `<div class="match"><div class="team">${escapeHtml(m.home)}</div><div class="kickoff-meta"><strong>${k.time}</strong><span>${k.date}</span></div><div class="team away">${escapeHtml(m.away)}</div></div>`}).join('');
+  document.getElementById('homeFixtures').innerHTML=fixtures.map(({match:m})=>{const k=fmtKickoff(m.kickoff_utc);return `<div class="match">${homeRoundTeamHtml(m.home,'home')}<div class="kickoff-meta"><strong>${k.time}</strong><span>${k.date}</span></div>${homeRoundTeamHtml(m.away,'away')}</div>`}).join('');
   const locked=isLocked();
   document.getElementById('tipFixtures').innerHTML=fixtures.map(({match:m,originalIndex})=>{
     const saved=predictionsByMatch.get(m.db_match_id);

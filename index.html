@@ -357,6 +357,55 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 #adminInboxTrigger{position:relative}.notification-item{padding:13px 0;border-bottom:1px solid var(--line)}.notification-item:last-child{border-bottom:0}.notification-item.unread{background:rgba(217,65,65,.055);padding-left:10px;padding-right:10px;border-radius:10px}.notification-title{font-size:13px;font-weight:800}.notification-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font-size:13px;line-height:1.5}.notification-meta{font-size:11px;color:var(--muted);margin-top:6px}
 .feedback-textarea{width:100%;min-height:120px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface,transparent);color:var(--ink);font:inherit;font-size:14px;box-sizing:border-box}
 .feedback-item{padding:12px 0;border-bottom:1px solid var(--line)}.feedback-item:last-child{border-bottom:0}.feedback-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.feedback-message{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0;font-size:13px;line-height:1.5}
+
+/* Hem: klickbara genvägar och Match of the GW-förhandsvisning */
+.stat-clickable{display:block;width:100%;min-width:0;text-align:left;color:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:inherit;}
+.stat-clickable:hover{transform:translateY(-2px);border-color:#6e8d7e;box-shadow:0 12px 28px #0002}
+.stat-click-hint{display:block;margin-top:7px;font-size:9px;letter-spacing:.02em;color:#9eafb5!important;font-weight:700}
+.stat-motgw-preview{background:linear-gradient(145deg,#172832,#101b23)!important;border-color:#354750!important;color:#f4f7f5!important;padding:10px 12px;overflow:hidden}
+.stat-motgw-preview>strong{display:block;color:#fff!important;font-size:clamp(12px,1.3vw,16px);letter-spacing:-.02em;line-height:1.2;margin:5px 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.motgw-preview-top{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#e8c66c!important;font-size:9px;font-weight:950;letter-spacing:.1em}
+.motgw-preview-top i{font-style:normal;color:#aab8bf!important;font-size:8px;white-space:nowrap}
+.motgw-preview-image{display:block;position:relative;height:66px;overflow:hidden;border:1px solid #40515a;border-radius:10px;background:#111a21;line-height:0}
+.motgw-preview-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.motgw-preview-image .motgw-hero-caption{padding:16px 9px 7px;font-size:8px;letter-spacing:.04em}
+.stat-motgw-preview .stat-click-hint{margin-top:5px}
+.stat-next-round .stat-click-hint{margin-top:5px}
+.motgw-modal{position:fixed;inset:0;z-index:3000;background:rgba(3,9,13,.82);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.motgw-modal.hide{display:none!important}
+.motgw-modal-panel{width:min(900px,100%);max-height:min(90vh,900px);overflow-y:auto;background:#15222c;color:#edf3f4;border:1px solid #3b4d57;border-radius:22px;box-shadow:0 28px 90px #0009;padding:22px}
+.motgw-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #344650;padding-bottom:15px;margin-bottom:16px}
+.motgw-modal-kicker{font-size:9px;font-weight:950;letter-spacing:.16em;color:#e8c66c;margin-bottom:5px}
+.motgw-modal-head h2{color:#fff;font-size:clamp(21px,3vw,29px);margin:0 0 4px}
+.motgw-modal-meta{color:#aab8bf;font-size:12px;margin:0}
+.motgw-modal-close{flex:0 0 auto;background:#263944;color:#fff;border:1px solid #4a5b64;border-radius:11px;width:40px;height:40px;padding:0;font-size:25px;line-height:1}
+.motgw-modal-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.motgw-form-team{min-width:0;background:#1b2b35;border:1px solid #344954;border-radius:16px;padding:15px}
+.motgw-form-team-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.motgw-form-team-head img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 4px #0006)}
+.motgw-form-team-head h3{font-size:16px;color:#fff;margin:0}
+.motgw-form-sub{font-size:9px;color:#aab8bf;letter-spacing:.1em;font-weight:900;margin:0 0 7px}
+.motgw-form-chips{display:flex;gap:5px;margin:0 0 13px;flex-wrap:wrap}
+.motgw-form-chip{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:950;color:#fff;background:#44545e}
+.motgw-form-chip.win{background:#176b4b}.motgw-form-chip.draw{background:#8a7136}.motgw-form-chip.loss{background:#8c3d43}
+.motgw-form-list{display:grid;gap:0}
+.motgw-form-row{display:grid;grid-template-columns:55px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #344650;font-size:11px}
+.motgw-form-row.latest{background:#233640;margin:0 -7px;padding:9px 7px;border-radius:8px}
+.motgw-form-date{color:#aab8bf;font-size:10px;white-space:nowrap}
+.motgw-form-opponent{color:#e6edef;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.motgw-form-score{color:#fff;font-weight:950;font-variant-numeric:tabular-nums;white-space:nowrap}
+.motgw-form-result{font-size:9px;font-weight:950;border-radius:6px;padding:3px 5px;margin-left:5px}
+.motgw-form-result.win{color:#a8e7c2;background:#174b38}.motgw-form-result.draw{color:#f3d48b;background:#514323}.motgw-form-result.loss{color:#ffb5b5;background:#542b30}
+.motgw-no-results{font-size:12px;color:#b8c5ca;padding:10px 0;line-height:1.5}
+.motgw-modal-foot{border-top:1px solid #344650;margin-top:16px;padding-top:12px;color:#91a2aa;font-size:10px}
+@media(max-width:600px){.motgw-modal{padding:8px;align-items:flex-start}.motgw-modal-panel{padding:15px;border-radius:16px;max-height:94vh}.motgw-modal-body{grid-template-columns:1fr}.motgw-form-team{padding:12px}.motgw-preview-image{height:56px}.stat-motgw-preview{padding:9px 8px}}
+html[data-theme="light"] .motgw-modal-panel{background:#f5f8f7;color:#1a2930;border-color:#d6e0dc}
+html[data-theme="light"] .motgw-modal-head h2,html[data-theme="light"] .motgw-form-team-head h3,html[data-theme="light"] .motgw-form-score{color:#17252b}
+html[data-theme="light"] .motgw-form-team{background:#fff;border-color:#dce5e1}
+html[data-theme="light"] .motgw-form-row{border-color:#e4ebe8}
+html[data-theme="light"] .motgw-form-row.latest{background:#eef4f0}
+html[data-theme="light"] .motgw-form-opponent{color:#26383e}
+html[data-theme="light"] .motgw-modal-meta,html[data-theme="light"] .motgw-form-sub,html[data-theme="light"] .motgw-form-date,html[data-theme="light"] .motgw-no-results,html[data-theme="light"] .motgw-modal-foot{color:#687a80}
 </style>
 </head>
 <body>
@@ -393,8 +442,8 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <div class="hide" aria-hidden="true"><span id="countdownTitle">AVSPARK OM</span><div id="countdownUnits"></div><span id="countdownSubtitle">Tipsen låses vid första avspark</span></div>
 <section id="tab-home">
 <div class="stats">
-<div class="stat stat-next-round"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span><div class="stat-countdown" aria-label="Nedräkning till nästa omgång"><b id="countDays">–</b><i>d</i><b id="countHours">–</b><i>h</i><b id="countMinutes">–</b><i>m</i><b id="countSeconds">–</b><i>s</i></div><small id="countdownDeadline">Deadline: hämtar avsparkstid…</small></div>
-<div class="stat"><strong id="statMatches">–</strong><span>MATCHER</span></div>
+<button type="button" class="stat stat-next-round stat-clickable" onclick="scrollToNextRound()" aria-label="Gå till nästa omgångs matcher"><strong id="statGameweek">–</strong><span>NÄSTA OMGÅNG</span><div class="stat-countdown" aria-label="Nedräkning till nästa omgång"><b id="countDays">–</b><i>d</i><b id="countHours">–</b><i>h</i><b id="countMinutes">–</b><i>m</i><b id="countSeconds">–</b><i>s</i></div><small id="countdownDeadline">Deadline: hämtar avsparkstid…</small><small class="stat-click-hint">Klicka för att se matcherna ↓</small></button>
+<button type="button" class="stat stat-motgw-preview stat-clickable" onclick="openMatchOfGwModal()" aria-label="Öppna information om Match of the GW"><span class="motgw-preview-top"><b>★ MATCH OF THE GW</b><i id="motgwRound">KOMMANDE OMGÅNG</i></span><strong id="motgw">Hämtar match…</strong><span class="motgw-preview-image" id="motgwShowdown"><span class="motgw-loading">Matchbild hämtas…</span></span><small class="stat-click-hint">Klicka för matchinformation ↗</small></button>
 <div class="stat"><strong>15</strong><span>OMGÅNGAR MED RESULTAT I EXCEL</span></div>
 </div>
 <div class="submission-status"><div><strong id="submissionCount">– av 5</strong><small>har lämnat in kompletta tips till nästa omgång</small><div id="submissionPeople" class="submission-people"></div></div><span class="tag" id="submissionStatusTag">HÄMTAR STATUS</span></div>
@@ -405,7 +454,14 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 </div>
 <div class="grid">
 <div class="card"><div class="bar next-round-head"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div></div><div class="next-round-tools"><span class="tag" id="gwLockBadge">ÖPPEN</span></div></div><div id="homeFixtures"></div><button class="secondary" style="margin-top:14px" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button></div>
-<div class="card motgw-feature"><div class="motgw-topline"><span class="motgw-kicker">★ MATCH OF THE GW</span><span class="motgw-round" id="motgwRound">KOMMANDE OMGÅNG</span></div><h2 class="motgw-title" id="motgw">Hämtar utvald match…</h2><div class="motgw-showdown" id="motgwShowdown"><div class="motgw-loading">Matchvalet hämtas från tävlingsadministratören.</div></div><p class="motgw-caption">Dubbla resultatpoäng · målskyttstips ger extra poäng</p><div class="footer">Tipsen publiceras automatiskt efter första avspark. Saknade matchtips blir 0–0.</div></div>
+
+</div>
+<div id="motgwModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="motgwModalTitle" onclick="if(event.target===this)closeMatchOfGwModal()">
+ <div class="motgw-modal-panel">
+  <div class="motgw-modal-head"><div><div class="motgw-modal-kicker">★ MATCH OF THE GAMEWEEK</div><h2 id="motgwModalTitle">Match of the GW</h2><p id="motgwModalMeta" class="motgw-modal-meta">Senaste fem Premier League-matcherna</p></div><button type="button" class="motgw-modal-close" aria-label="Stäng" onclick="closeMatchOfGwModal()">×</button></div>
+  <div id="motgwModalBody" class="motgw-modal-body"><p class="muted">Hämtar lagens form…</p></div>
+  <div class="motgw-modal-foot">Statistiken hämtas från Tipsbladets registrerade Premier League-resultat.</div>
+ </div>
 </div>
 </section>
 <section id="tab-tips" class="hide">
@@ -507,6 +563,8 @@ let roundMatches = [];
 let roundNumber = null;
 const tipState = {};
 let dbMatches = [];
+let seasonMatchesCache = [];
+let seasonTeamsCache = new Map();
 let predictionsByMatch = new Map();
 let scorerOptionsFromDb = [];
 let allRoundPredictions = [];
@@ -625,6 +683,8 @@ async function loadTipData(){
   for(const r of [weeksResult,teamsResult,matchesResult]) if(r.error) throw r.error;
   const weeks=weeksResult.data||[], teams=new Map((teamsResult.data||[]).map(t=>[t.id,t.name]));
   const allMatches=matchesResult.data||[];
+  seasonMatchesCache=allMatches.slice();
+  seasonTeamsCache=teams;
   if(!weeks.length || !allMatches.length) throw new Error('Säsongens omgångar eller matcher saknas i databasen.');
   const now=Date.now();
   const candidateWeeks=weeks.map(w=>({week:w,matches:allMatches.filter(m=>m.gameweek_id===w.id)}))
@@ -637,14 +697,13 @@ async function loadTipData(){
   gameweekId=selected.week.id; roundNumber=selected.week.number; dbMatches=selected.matches;
   roundMatches=selected.matches.map(m=>({
     source_row:m.source_row, gameweek:roundNumber, db_match_id:m.id,
-    kickoff_utc:m.kickoff_at, home:teams.get(m.home_team_id)||'Okänt lag',
+    home_team_id:m.home_team_id, away_team_id:m.away_team_id, kickoff_utc:m.kickoff_at, home:teams.get(m.home_team_id)||'Okänt lag',
     away:teams.get(m.away_team_id)||'Okänt lag', match:`${teams.get(m.home_team_id)||'Okänt lag'} v ${teams.get(m.away_team_id)||'Okänt lag'}`,
     match_of_gw:!!m.match_of_gw
   }));
   firstKickoffAt=Math.min(...selected.matches.map(m=>Date.parse(m.kickoff_at)));
   roundLocked=Date.now()>=firstKickoffAt;
   document.getElementById('statGameweek').textContent=roundNumber;
-  document.getElementById('statMatches').textContent=roundMatches.length;
   renderMatchOfGwCard();
   updateGameweekCountdown();
   const ids=selected.matches.map(m=>m.id), mot=selected.matches.find(m=>m.match_of_gw);
@@ -674,7 +733,6 @@ async function loadTipData(){
     roundReleased=competitorProfiles.length===5 && allRoundPredictions.length>=selected.matches.length*5;
   }
   document.getElementById('statGameweek').textContent=roundNumber;
-  document.getElementById('statMatches').textContent=roundMatches.length;
   await loadSubmissionStatus();
   document.getElementById('nextGameweekLabel').textContent=`GW ${roundNumber} · spelschema och avsparkstider från databasen`;
   document.getElementById('tipsGameweekLabel').textContent=`GW ${roundNumber}`;
@@ -1123,18 +1181,66 @@ function renderMatchOfGwCard(){
  const title=document.getElementById('motgw'),showdown=document.getElementById('motgwShowdown'),round=document.getElementById('motgwRound');
  if(!title||!showdown)return;
  let match=roundMatches.find(m=>m.match_of_gw);
- // The imported schedule is used only as a visible fallback while the live match query is unavailable.
+ // Imported schedule is only a display fallback while live match data is loading.
  if(!match&&Array.isArray(DATA.next_gw)){
   const fallback=DATA.next_gw.find(m=>m.match_of_gw);
   if(fallback)match={home:fallback.home,away:fallback.away,match:fallback.match,gameweek:fallback.gameweek};
  }
- if(!match){title.textContent='Matchvalet kunde inte hämtas';showdown.innerHTML='<div class="motgw-loading">Kontrollera att en match är markerad som Match of the GW i tävlingsadministrationen.</div>';return;}
- const home=MOTGW_CLUB_MEDIA[motgwClubKey(match.home)]||{};
- const away=MOTGW_CLUB_MEDIA[motgwClubKey(match.away)]||{};
+ if(!match){title.textContent='Matchvalet kunde inte hämtas';showdown.innerHTML='<span class="motgw-loading">Matchbilden kunde inte hämtas.</span>';return;}
  title.textContent=(match.home||'Hemmalag')+' – '+(match.away||'Bortalag');
  if(round)round.textContent='GW '+(match.gameweek||roundNumber||'–');
- showdown.innerHTML=`<img class="motgw-hero-image" src="${MOTGW_IMAGES_BY_GW[String(match.gameweek||roundNumber||16)]||MOTGW_IMAGES_BY_GW['16']}" alt="${escapeHtml(match.home)} mot ${escapeHtml(match.away)} – Match of the GW"><div class="motgw-hero-caption">${escapeHtml(match.home)}  VS  ${escapeHtml(match.away)} · MATCH OF THE GW</div>`;
+ const image=MOTGW_IMAGES_BY_GW[String(match.gameweek||roundNumber||16)]||MOTGW_IMAGES_BY_GW['16'];
+ showdown.innerHTML=`<img src="${image}" alt="${escapeHtml(match.home)} mot ${escapeHtml(match.away)} – Match of the GW"><span class="motgw-hero-caption">${escapeHtml(match.home)} VS ${escapeHtml(match.away)}</span>`;
 }
+function scrollToNextRound(){
+ const target=document.getElementById('homeFixtures');
+ if(target){target.closest('.card')?.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+function teamRecentPremierLeagueMatches(teamId, opponentFixtureKickoff){
+ if(!teamId)return [];
+ const cutoff=opponentFixtureKickoff?Date.parse(opponentFixtureKickoff):Infinity;
+ return seasonMatchesCache.filter(m=>
+  (m.home_team_id===teamId||m.away_team_id===teamId)&&
+  m.home_score!==null&&m.home_score!==undefined&&m.away_score!==null&&m.away_score!==undefined&&
+  Number.isFinite(Date.parse(m.kickoff_at))&&Date.parse(m.kickoff_at)<cutoff
+ ).sort((a,b)=>Date.parse(b.kickoff_at)-Date.parse(a.kickoff_at)).slice(0,5).reverse();
+}
+function renderTeamFormPanel(teamId,teamName,fixtureKickoff){
+ const media=MOTGW_CLUB_MEDIA[motgwClubKey(teamName)]||{};
+ const crest=media.crest?`<img src="${media.crest}" alt="" loading="lazy">`:'';
+ const games=teamRecentPremierLeagueMatches(teamId,fixtureKickoff);
+ let form='';
+ const rows=games.map((m,index)=>{
+  const isHome=m.home_team_id===teamId;
+  const gf=Number(isHome?m.home_score:m.away_score),ga=Number(isHome?m.away_score:m.home_score);
+  const result=gf>ga?'V':gf===ga?'O':'F';
+  const cls=result==='V'?'win':result==='O'?'draw':'loss';
+  const opponentId=isHome?m.away_team_id:m.home_team_id;
+  const opponent=seasonTeamsCache.get(opponentId)||'Okänt motstånd';
+  const date=new Date(m.kickoff_at).toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
+  return `<div class="motgw-form-row ${index===games.length-1?'latest':''}"><span class="motgw-form-date">${date}</span><span class="motgw-form-opponent">${isHome?'H':'B'} · ${escapeHtml(opponent)}${index===games.length-1?' · Senast':''}</span><span class="motgw-form-score">${gf}–${ga}<span class="motgw-form-result ${cls}">${result}</span></span></div>`;
+ }).join('');
+ if(games.length){form=games.map(m=>{const h=m.home_team_id===teamId;const gf=Number(h?m.home_score:m.away_score),ga=Number(h?m.away_score:m.home_score);return gf>ga?'V':gf===ga?'O':'F';}).join(' · ');}
+ const missing=5-games.length;
+ const intro=games.length===0?'Inga tidigare Premier League-resultat finns registrerade för laget ännu.':games.length<5?`Endast ${games.length} av 5 möjliga tidigare Premier League-matcher finns registrerade. ${missing} ${missing===1?'match saknas':'matcher saknas'} eftersom säsongen är i ett tidigt skede eller resultaten ännu inte registrerats.`:'Senaste fem spelade Premier League-matcherna.';
+ return `<section class="motgw-form-team"><div class="motgw-form-team-head">${crest}<div><h3>${escapeHtml(teamName)}</h3><div class="motgw-form-sub">FORM: ${form||'–'}</div></div></div><p class="motgw-form-sub">${intro}</p>${games.length?`<div class="motgw-form-list">${rows}</div>`:`<div class="motgw-no-results">Ingen tidigare matchhistorik att visa ännu.</div>`}</section>`;
+}
+function openMatchOfGwModal(){
+ const match=roundMatches.find(m=>m.match_of_gw);
+ const modal=document.getElementById('motgwModal'),body=document.getElementById('motgwModalBody');
+ if(!modal||!body)return;
+ if(!match){body.innerHTML='<p class="motgw-no-results">Match of the GW kunde inte hämtas från databasen.</p>';}
+ else{
+  const title=document.getElementById('motgwModalTitle'),meta=document.getElementById('motgwModalMeta');
+  title.textContent=`${match.home} – ${match.away}`;
+  const when=match.kickoff_utc?new Date(match.kickoff_utc).toLocaleString('sv-SE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+  meta.textContent=`GW ${match.gameweek||roundNumber||'–'}${when?' · '+when+' svensk tid':''} · Senaste fem Premier League-matcherna`;
+  body.innerHTML=renderTeamFormPanel(match.home_team_id,match.home,match.kickoff_utc)+renderTeamFormPanel(match.away_team_id,match.away,match.kickoff_utc);
+ }
+ modal.classList.remove('hide');document.body.style.overflow='hidden';
+}
+function closeMatchOfGwModal(){const modal=document.getElementById('motgwModal');if(modal){modal.classList.add('hide');document.body.style.overflow='';}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMatchOfGwModal();});
 function render(){
   if(!roundMatches.length){document.getElementById('homeFixtures').innerHTML='<p class=\"tiny\">Matcher kunde inte hämtas från databasen.</p>';document.getElementById('tipFixtures').innerHTML='';return;}
   const fixtures=chronologicalFixtures();

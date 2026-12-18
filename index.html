@@ -721,11 +721,77 @@ html[data-theme="light"] .stat-public-tips .submission-status small{color:#52636
   #tab-home .home-next-card .match{grid-template-columns:minmax(0,1fr) 43px}
 }
 
+
+/* Persistent navigation: stays reachable while scrolling, without covering menus */
+.app-navigation{
+  position:sticky;
+  top:0;
+  z-index:900;
+  padding:8px 0;
+  margin:0 0 12px;
+  background:rgba(11,17,22,.94);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(115,143,153,.16);
+}
+
+
+/* Unified fixed top bar: navigation controls on the left, Tipsbladet identity on the right */
+.top{
+ position:sticky;
+ top:0;
+ z-index:950;
+ min-height:76px;
+ padding:12px max(16px,calc((100vw - 1240px)/2));
+ gap:14px;
+ -webkit-backdrop-filter:blur(14px);
+ backdrop-filter:blur(14px);
+}
+.top-left-controls{display:flex;align-items:center;gap:9px;min-width:0;flex:0 0 auto}
+.top-left-controls .current-section{color:#e6eeea;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.top-left-controls .settings-trigger{flex:0 0 auto}
+.top-right-brand{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0;margin-left:auto}
+.top-right-brand .brand{text-align:right;white-space:nowrap}
+.top-right-brand .top-tools{min-width:0}
+.app-navigation{display:none!important}
+body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important}
+@media(max-width:760px){
+ .top{padding:9px 12px;min-height:64px;gap:8px}
+ .top-left-controls{gap:6px}
+ .top-left-controls .hamburger-trigger{width:40px;height:40px;padding:8px;border-radius:11px}
+ .top-left-controls .current-section{font-size:12px;max-width:76px}
+ .top-left-controls .settings-trigger{width:36px;height:36px;min-width:36px;padding:7px}
+ .top-right-brand{gap:0}
+ .top-right-brand .brand{font-size:17px;letter-spacing:.09em}
+ .top-right-brand .brand small{font-size:6px;letter-spacing:.12em;margin-top:5px}
+ .top-right-brand .top-tools{display:none!important}
+}
+@media(max-width:380px){
+ .top{padding-left:8px;padding-right:8px;gap:5px}
+ .top-left-controls{gap:4px}
+ .top-left-controls .current-section{max-width:58px;font-size:11px}
+ .top-left-controls .hamburger-trigger{width:36px;height:36px}
+ .top-left-controls .settings-trigger{width:33px;height:33px;min-width:33px;padding:6px}
+ .top-right-brand .brand{font-size:15px}
+ .top-right-brand .brand small{font-size:5px}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">TIPSBLADET<small>DET JÄVLIGT STORA PREMIER LEAGUE TIPSET</small></div><div class="top-tools" style="display:flex;align-items:center;gap:10px"><span class="pill">SÄSONG 2026/27</span><button type="button" class="settings-trigger hide" id="adminInboxTrigger" aria-label="Inkorg" title="Inkorg" onclick="openFeedbackInbox()">✉<span id="adminInboxBadge" class="inbox-badge hide" aria-label="Olästa aviseringar">0</span></button><button type="button" class="settings-trigger" id="settingsTrigger" aria-label="Inställningar" title="Inställningar" onclick="openSettings()">⚙</button><span id="userLabel" class="user"></span></div></header>
+<header class="top">
+<div class="top-left-controls">
+ <button type="button" class="hamburger-trigger app-nav-control" id="hamburgerTrigger" aria-label="Öppna meny" aria-expanded="false" onclick="toggleMainMenu()"><span></span><span></span><span></span></button>
+ <span class="current-section app-nav-control" id="currentSection">Hem</span>
+ <button type="button" class="settings-trigger hide" id="adminInboxTrigger" aria-label="Inkorg" title="Inkorg" onclick="openFeedbackInbox()">✉<span id="adminInboxBadge" class="inbox-badge hide" aria-label="Olästa aviseringar">0</span></button>
+ <button type="button" class="settings-trigger" id="settingsTrigger" aria-label="Inställningar" title="Inställningar" onclick="openSettings()">⚙</button>
+</div>
+<div class="top-right-brand">
+ <div class="brand">TIPSBLADET<small>DET JÄVLIGT STORA PREMIER LEAGUE TIPSET</small></div>
+ <div class="top-tools" style="display:flex;align-items:center;gap:10px"><span class="pill">SÄSONG 2026/27</span><span id="userLabel" class="user"></span></div>
+</div>
+</header>
 <main class="wrap">
 <div class="notice"><strong>INLOGGNING:</strong> Konton och matchtips hanteras via Supabase. Dina tips är privata fram till första avspark. Saknade tips blir automatiskt 0–0.</div>
 <section id="sessionLoading" class="login" aria-live="polite"><div class="tag">TIPSBLADET</div><h1 style="margin-top:14px">Ett ögonblick…</h1><p class="muted">Kontrollerar din inloggning.</p></section>
@@ -737,10 +803,7 @@ html[data-theme="light"] .stat-public-tips .submission-status small{color:#52636
 </section>
 <section id="appView" class="hide">
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
-<div class="app-navigation">
-<button type="button" class="hamburger-trigger" id="hamburgerTrigger" aria-label="Öppna meny" aria-expanded="false" onclick="toggleMainMenu()"><span></span><span></span><span></span></button>
-<span class="current-section" id="currentSection">Hem</span>
-</div>
+
 <div class="menu-backdrop" id="menuBackdrop" onclick="closeMainMenu()"></div>
 <aside class="side-menu" id="sideMenu" aria-label="Huvudmeny" aria-hidden="true">
  <div class="side-menu-head"><div class="side-menu-brand">TIPSBLADET<small>HUVUDMENY</small></div><button type="button" class="menu-close" aria-label="Stäng meny" onclick="closeMainMenu()">×</button></div>

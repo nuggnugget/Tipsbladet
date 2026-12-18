@@ -1276,7 +1276,13 @@ async function loadTipData(){
     if(allResult.error) throw allResult.error;
     if(profilesResult.error) throw profilesResult.error;
     allRoundPredictions=allResult.data||[]; competitorProfiles=profilesResult.data||[];
-    roundReleased=competitorProfiles.length===5 && allRoundPredictions.length>=selected.matches.length*5;
+    const competitorIds=new Set(competitorProfiles.map(profile=>profile.id));
+    const predictionKeys=new Set(allRoundPredictions.map(prediction=>`${prediction.user_id}:${prediction.match_id}`));
+    const allCompetitorsPresent=competitorProfiles.length===5 && competitorIds.size===5 &&
+      PARTICIPANTS.every(name=>competitorProfiles.some(profile=>profile.display_name===name));
+    const allMatchTipsPresent=selected.matches.length===10 &&
+      competitorProfiles.every(profile=>selected.matches.every(match=>predictionKeys.has(`${profile.id}:${match.id}`)));
+    roundReleased=allCompetitorsPresent && allMatchTipsPresent;
   }
   document.getElementById('statGameweek').textContent=roundNumber;
   await loadSubmissionStatus();

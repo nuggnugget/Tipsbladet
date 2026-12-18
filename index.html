@@ -519,6 +519,208 @@ html[data-theme="light"] .stat-public-tips .submission-status small{color:#52636
  #tab-home .home-next-card .match{grid-template-columns:minmax(0,1fr) 37px}
 }
 
+
+/* Mobile refinement only: keep desktop layout untouched */
+@media(max-width:760px){
+  /* Give the three dashboard tiles room to breathe: two useful columns,
+     with the submission overview spanning the full row underneath. */
+  #tab-home .stats{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+    align-items:stretch;
+  }
+  #tab-home .stats > .stat{
+    min-width:0;
+    width:auto;
+    padding:12px;
+    border-radius:15px;
+  }
+  #tab-home .stat-next-round{
+    min-height:205px;
+    justify-content:center;
+  }
+  #tab-home .stat-next-round>strong{font-size:25px;line-height:1}
+  #tab-home .stat-next-round>span{font-size:9px;letter-spacing:.08em}
+  #tab-home .stat-next-round .stat-countdown{gap:2px;flex-wrap:nowrap;white-space:nowrap}
+  #tab-home .stat-next-round .stat-countdown b{font-size:clamp(10px,3vw,13px)}
+  #tab-home .stat-next-round .stat-countdown i{font-size:8px;margin-right:1px}
+  #tab-home .stat-next-round small{font-size:9px;line-height:1.35;overflow-wrap:anywhere}
+
+  #tab-home .stat-motgw-preview{
+    min-height:205px;
+    padding:11px;
+  }
+  #tab-home .stat-motgw-preview .motgw-preview-top{
+    align-items:flex-start;
+    gap:4px;
+    font-size:8px;
+    line-height:1.25;
+    letter-spacing:.06em;
+  }
+  #tab-home .stat-motgw-preview .motgw-preview-top b{max-width:70%;white-space:normal}
+  #tab-home .stat-motgw-preview .motgw-preview-top i{font-size:8px}
+  #tab-home .stat-motgw-preview>strong{
+    font-size:clamp(11px,3.2vw,14px);
+    line-height:1.25;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    margin:6px 0;
+  }
+  #tab-home .stat-motgw-preview .motgw-preview-image{
+    flex:0 1 auto;
+    height:112px;
+    min-height:90px;
+    width:100%;
+  }
+  #tab-home .stat-motgw-preview .stat-click-hint{
+    font-size:9px;
+    line-height:1.25;
+    white-space:normal;
+  }
+
+  #tab-home .stat-public-tips{
+    grid-column:1 / -1;
+    min-height:0;
+    max-height:none;
+    height:auto;
+    padding:13px;
+    overflow:visible;
+  }
+  #tab-home .stat-public-tips .public-tips-heading{align-items:center;gap:8px}
+  #tab-home .stat-public-tips .public-tips-heading h2{font-size:15px;line-height:1.2}
+  #tab-home .stat-public-tips .public-tips-heading .tag{font-size:8px;white-space:nowrap}
+  #tab-home .stat-public-tips .public-tips-sub{font-size:11px;line-height:1.35;margin:7px 0}
+  #tab-home .stat-public-tips .submission-status{
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 12px;
+    margin:0;
+  }
+  #tab-home .stat-public-tips .submission-status strong{font-size:25px}
+  #tab-home .stat-public-tips .submission-status small{font-size:10px;line-height:1.35}
+  #tab-home .stat-public-tips .submission-status .tag{font-size:8px;white-space:nowrap}
+  #tab-home .stat-public-tips #publicTipsBody{font-size:10px;line-height:1.4;margin-top:8px}
+  #tab-home .stat-public-tips #publicTipsBody .lock-message{font-size:10px!important;line-height:1.4!important}
+
+  /* The two feature cards remain side by side, but the newspaper content
+     changes to a vertical composition so its text is no longer squeezed. */
+  #tab-home .home-feature-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  #tab-home .home-feature-card{
+    min-width:0;
+    padding:12px;
+    height:100%;
+  }
+  #tab-home .home-feature-card .bar{
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:7px;
+  }
+  #tab-home .home-feature-card .bar h2{font-size:15px;line-height:1.2}
+  #tab-home .home-feature-card .bar .muted{font-size:10px!important;line-height:1.35}
+  #tab-home .home-feature-card .tag{font-size:8px}
+
+  #tab-home .home-newspaper-card .archive-feature{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+    padding:10px;
+    margin-top:8px;
+  }
+  #tab-home .home-newspaper-card .archive-cover{
+    display:block;
+    width:84px;
+    max-width:55%;
+    min-height:112px;
+    aspect-ratio:3/4;
+    align-self:center;
+  }
+  #tab-home .home-newspaper-card .archive-copy{width:100%;min-width:0}
+  #tab-home .home-newspaper-card .archive-copy h3{
+    font-size:12px!important;
+    line-height:1.3;
+    overflow-wrap:normal;
+    word-break:normal;
+    margin:0 0 7px!important;
+  }
+  #tab-home .home-newspaper-card .archive-copy p{
+    font-size:10px!important;
+    line-height:1.4;
+    margin:0 0 8px;
+    display:block;
+    overflow:visible;
+  }
+  #tab-home .home-newspaper-card .archive-read,
+  #tab-home .home-newspaper-card .archive-copy button{
+    display:flex;
+    width:100%;
+    min-width:0;
+    white-space:normal;
+    text-align:center;
+    line-height:1.25;
+    font-size:10px;
+    padding:8px 7px;
+    margin:6px 0 0!important;
+  }
+
+  #tab-home .home-next-card .match{
+    grid-template-columns:minmax(0,1fr) 48px;
+    grid-template-rows:auto auto;
+    gap:4px 6px;
+    padding:9px 0;
+  }
+  #tab-home .home-next-card .match .team{
+    min-width:0;
+    font-size:10px;
+    line-height:1.3;
+    overflow-wrap:anywhere;
+    text-align:left;
+  }
+  #tab-home .home-next-card .match .team:first-child{grid-column:1;grid-row:1}
+  #tab-home .home-next-card .match .team.away{grid-column:1;grid-row:2}
+  #tab-home .home-next-card .match .kickoff-meta{
+    grid-column:2;
+    grid-row:1 / span 2;
+    align-self:center;
+    min-width:0;
+  }
+  #tab-home .home-next-card .kickoff-meta strong{font-size:10px}
+  #tab-home .home-next-card .kickoff-meta span{
+    font-size:8px;
+    line-height:1.2;
+    white-space:normal;
+  }
+  #tab-home .home-next-card .home-tips-link{
+    width:100%;
+    white-space:normal;
+    font-size:10px;
+    padding:8px 6px;
+  }
+}
+@media(max-width:390px){
+  #tab-home .stats{gap:7px}
+  #tab-home .stats > .stat{padding:10px}
+  #tab-home .stat-next-round,#tab-home .stat-motgw-preview{min-height:190px}
+  #tab-home .stat-motgw-preview .motgw-preview-image{height:94px;min-height:82px}
+  #tab-home .home-feature-grid{gap:7px}
+  #tab-home .home-feature-card{padding:9px}
+  #tab-home .home-feature-card .bar h2{font-size:13px}
+  #tab-home .home-newspaper-card .archive-feature{padding:8px;gap:8px}
+  #tab-home .home-newspaper-card .archive-cover{width:72px;min-height:96px}
+  #tab-home .home-newspaper-card .archive-copy h3{font-size:11px!important}
+  #tab-home .home-newspaper-card .archive-copy p{font-size:9px!important}
+  #tab-home .home-next-card .match{grid-template-columns:minmax(0,1fr) 43px}
+}
+
 </style>
 </head>
 <body>

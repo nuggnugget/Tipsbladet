@@ -466,6 +466,7 @@ html[data-theme="light"] .theme-control{color:#eaf2ed}
 <button class="primary" id="changePasswordButton" onclick="changeOwnPassword()">Byt lösenord</button><p id="changePasswordMsg" class="tiny" role="status" aria-live="polite"></p>
 </div><div class="settings-section"><h3>Lämna feedback</h3><p class="muted" style="font-size:13px">Har du upptäckt något som inte fungerar eller har du ett förslag? Skriv direkt till administratören.</p><label class="field" for="feedbackMessage">Ditt meddelande</label><textarea id="feedbackMessage" class="feedback-textarea" maxlength="5000" placeholder="Skriv din feedback här…"></textarea><button type="button" class="primary" id="sendFeedbackButton" onclick="sendFeedback()">Skicka feedback</button><p id="feedbackSendMsg" class="tiny" role="status" aria-live="polite"></p></div><div class="settings-logout"><button id="logout" class="logout" type="button" onclick="logout()">Logga ut</button></div></div></div>
 <section id="tab-admin" class="hide">
+<div class="card" style="margin-bottom:16px"><div class="bar"><div><h2>Inlämningsstatus · GW <span id="adminSubmissionGameweek">–</span></h2><p class="muted" style="font-size:13px;margin:4px 0 0">Endast synligt för administratören. Deltagarna ser enbart totalsiffran, exempelvis 2 av 5.</p></div><button type="button" class="secondary" onclick="loadSubmissionStatus()">Uppdatera</button></div><div id="adminSubmissionPeople" class="admin-fixture-list"><p class="tiny">Laddar deltagarnas status…</p></div></div>
 <div class="grid"><div class="card"><h2>Skapa deltagarkonto</h2><p class="muted" style="font-size:13px">Skapa användarnamn och lösenord för en av de fyra andra deltagarna.</p><label class="field" for="newUsername">Användarnamn</label><input id="newUsername" placeholder="t.ex. josef"><label class="field" for="newDisplayName">Visningsnamn</label><input id="newDisplayName" placeholder="t.ex. Josef"><label class="field" for="newPassword">Tillfälligt lösenord</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" placeholder="Minst 12 tecken"><button class="password-toggle" type="button" aria-label="Visa lösenord" title="Visa lösenord" onclick="togglePassword('newPassword',this)">◉</button></div><button class="primary" onclick="createPlayerAccount()">Skapa konto</button><p id="createUserMsg" class="tiny"></p></div><div class="card"><h2>Administratörspanel</h2><p class="muted" style="font-size:13px">I den färdiga appen kan administratören skapa konton, uppdatera spelartrupper och registrera matchresultat. Match of the GW är redan förutbestämd i tävlingsschemat och tipslåsningen sker automatiskt vid första avspark.</p><label class="field">Omgång</label><select id="adminGameweekSelect" disabled><option>Aktuell omgång hämtas från databasen</option></select><label class="field">Deadline</label><input id="adminDeadline" type="datetime-local" readonly><label class="field">Låsning</label><p class="tiny">Automatiskt vid första avspark: <strong id="firstKickoffAdmin">19 dec · 13:30 svensk tid</strong></p><h3 style="margin-top:18px">Matchschema · sorterat efter avspark</h3><div id="adminFixtureSchedule" class="admin-fixture-list"></div><p class="tiny" style="margin-top:12px">Omgången låses automatiskt av databasen vid den första matchens avspark. Låsningen kan inte kringgås från webbplatsen.</p></div>
 <div class="card" style="grid-column:1/-1"><h2>Registrera matchresultat</h2><p class="muted" style="font-size:13px">Här visas matcher vars avspark har passerat. Fyll i slutresultatet för alla matcher. Målskyttar registreras endast för Match of the GW.</p><div id="adminResultsList" class="admin-fixture-list">Laddar spelade matcher…</div><p id="adminResultsMsg" class="tiny" aria-live="polite"></p></div>
 <div class="card"><h2>Importstatus</h2><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><strong>380</strong><span>FÖRUTSAGDA MATCHER I SCHEMAT</span></div><div class="stat"><strong>150</strong><span>MATCHRESULTAT I HISTORIKEN</span></div><div class="stat"><strong>5</strong><span>DELTAGARE</span></div><div class="stat"><strong>38</strong><span>MATCH OF THE GW-VAL</span></div></div><p class="tiny">Importen tar med befintliga tips, registrerade resultat, poäng, omgångsvinnare, sluttabellstips och spelarlistor.</p></div></div>
@@ -533,23 +534,34 @@ setInterval(updateGameweekCountdown,1000);
 function isLocked(){return roundLocked;}
 function chronologicalFixtures(){return roundMatches.map((match,originalIndex)=>({match,originalIndex})).sort((a,b)=>Date.parse(a.match.kickoff_utc)-Date.parse(b.match.kickoff_utc));}
 async function loadSubmissionStatus(){
- const countEl=document.getElementById('submissionCount'),tag=document.getElementById('submissionStatusTag'),peopleEl=document.getElementById('submissionPeople');
+ const countEl=document.getElementById('submissionCount'),tag=document.getElementById('submissionStatusTag'),peopleEl=document.getElementById('submissionPeople'),adminPeopleEl=document.getElementById('adminSubmissionPeople'),adminGwEl=document.getElementById('adminSubmissionGameweek');
  if(!gameweekId||!countEl)return;
- countEl.textContent='– av 5';tag.textContent='HÄMTAR STATUS';peopleEl.textContent='';
+ countEl.textContent='– av 5';tag.textContent='HÄMTAR STATUS';if(peopleEl)peopleEl.textContent='';
+ if(adminPeopleEl)adminPeopleEl.innerHTML='<p class="tiny">Hämtar inlämningsstatus…</p>';
  try{
   const {data,error}=await supabaseClient.rpc('get_gameweek_submission_count',{p_gameweek_id:gameweekId});
   if(error)throw error;
   const count=Number(data)||0;countEl.textContent=count+' av 5';tag.textContent=count===5?'ALLA HAR TIPPAT':count===0?'INVÄNTAR TIPS':'TIPS PÅGÅR';
   if(currentProfile?.role==='admin'){
+   if(adminGwEl)adminGwEl.textContent=String(roundNumber);
    const [pr,mr]=await Promise.all([
     supabaseClient.from('profiles').select('id,display_name').eq('is_competitor',true),
     supabaseClient.from('predictions').select('user_id,match_id,goalscorer_pick').in('match_id',roundMatches.map(m=>m.db_match_id))
    ]);
    if(pr.error)throw pr.error;if(mr.error)throw mr.error;
-   const mot=roundMatches.find(m=>m.match_of_gw), names=(pr.data||[]).map(person=>{const rows=(mr.data||[]).filter(x=>x.user_id===person.id);const complete=rows.length===10&&!!rows.find(x=>x.match_id===mot?.db_match_id&&x.goalscorer_pick);return (complete?'✓ ':'○ ')+(person.display_name||'Deltagare');});
-   peopleEl.textContent=names.join(' · ');
-  }
- }catch(error){console.warn('Kunde inte hämta inlämningsstatus:',error);countEl.textContent='– av 5';tag.textContent='STATUS EJ TILLGÄNGLIG';if(currentProfile?.role==='admin')peopleEl.textContent='Administratörslistan kunde inte hämtas.';}
+   const mot=roundMatches.find(m=>m.match_of_gw);
+   const rows=(pr.data||[]).map(person=>{
+    const tips=(mr.data||[]).filter(x=>x.user_id===person.id);
+    const complete=tips.length===roundMatches.length&&!!tips.find(x=>x.match_id===mot?.db_match_id&&x.goalscorer_pick);
+    const label=person.display_name||'Deltagare';
+    return `<div class="admin-fixture-row"><strong>${escapeHtml(label)}</strong><span class="tag" style="margin-left:auto">${complete?'✓ INSKICKAT':'○ INTE INSKICKAT'}</span></div>`;
+   });
+   if(adminPeopleEl)adminPeopleEl.innerHTML=rows.length?rows.join(''):'<p class="tiny">Inga deltagare hittades.</p>';
+  }else if(adminPeopleEl){adminPeopleEl.innerHTML='';}
+ }catch(error){
+  console.warn('Kunde inte hämta inlämningsstatus:',error);countEl.textContent='– av 5';tag.textContent='STATUS EJ TILLGÄNGLIG';
+  if(adminPeopleEl&&currentProfile?.role==='admin')adminPeopleEl.innerHTML='<p class="tiny">Administratörslistan kunde inte hämtas. '+escapeHtml(error.message||String(error))+'</p>';
+ }
 }
 function getTipScore(index){
  const home=document.getElementById('score-home-'+index)?.value.trim()||'';
@@ -965,7 +977,7 @@ function renderHistory(){
 function toggleMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');const open=!menu.classList.contains('open');menu.classList.toggle('open',open);backdrop.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);menu.setAttribute('aria-hidden',String(!open));trigger.setAttribute('aria-expanded',String(open));}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMainMenu();});
 function closeMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');if(!menu)return;menu.classList.remove('open');backdrop.classList.remove('open');document.body.classList.remove('menu-open');menu.setAttribute('aria-hidden','true');trigger?.setAttribute('aria-expanded','false');}
-function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Hem',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Hem';if(name==='admin'&&currentProfile?.role==='admin'){loadAdminResults();}if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
+function showTab(name,btn){['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Hem',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Hem';if(name==='admin'&&currentProfile?.role==='admin'){loadAdminResults();loadSubmissionStatus();}if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
 let adminScorerOptionsByMatch=new Map();
 let adminGoalEventsByMatch=new Map();

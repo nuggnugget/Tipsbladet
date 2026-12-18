@@ -574,15 +574,25 @@ async function loadSubmissionStatus(){
    // avsiktligt hindrar läsning av andra deltagares tips före avspark.
    const {data:statusRows,error:statusError}=await supabaseClient.rpc('admin_get_gameweek_submission_status',{p_gameweek_id:gameweekId});
    if(statusError)throw statusError;
-   const rows=(statusRows||[]).map(person=>{
+   const people=statusRows||[];
+   const rows=people.map(person=>{
     const complete=person.is_submitted===true;
     const label=person.display_name||'Deltagare';
     return `<div class="admin-fixture-row"><strong>${escapeHtml(label)}</strong><span class="tag" style="margin-left:auto">${complete?'✓ INSKICKAT':'○ INTE INSKICKAT'}</span></div>`;
    });
    if(adminPeopleEl)adminPeopleEl.innerHTML=rows.length?rows.join(''):'<p class="tiny">Inga deltagare hittades.</p>';
-  }else if(adminPeopleEl){adminPeopleEl.innerHTML='';}
+   // På Hem får endast administratören se vilka som skickat in. Övriga
+   // deltagare ser enbart totalsiffran ovan.
+   if(peopleEl){
+    const submitted=people.filter(person=>person.is_submitted===true).map(person=>escapeHtml(person.display_name||'Deltagare'));
+    peopleEl.textContent=submitted.length?'Inskickat: '+submitted.join(', '):'Inga kompletta tips har skickats in ännu.';
+   }
+  }else{
+   if(adminPeopleEl)adminPeopleEl.innerHTML='';
+   if(peopleEl)peopleEl.textContent='';
+  }
  }catch(error){
-  console.warn('Kunde inte hämta inlämningsstatus:',error);countEl.textContent='– av 5';tag.textContent='STATUS EJ TILLGÄNGLIG';
+  console.warn('Kunde inte hämta inlämningsstatus:',error);countEl.textContent='– av 5';tag.textContent='STATUS EJ TILLGÄNGLIG';if(peopleEl)peopleEl.textContent='';
   if(adminPeopleEl&&currentProfile?.role==='admin')adminPeopleEl.innerHTML='<p class="tiny">Administratörslistan kunde inte hämtas. '+escapeHtml(error.message||String(error))+'</p>';
  }
 }

@@ -1171,12 +1171,12 @@ async function loadTipData(){
   }
   document.getElementById('statGameweek').textContent=roundNumber;
   await loadSubmissionStatus();
-  document.getElementById('nextGameweekLabel').textContent=`GW ${roundNumber} · spelschema och avsparkstider från databasen`;
+  document.getElementById('nextGameweekLabel').textContent=`GW ${roundNumber} · samtliga avsparkstider visas i svensk tid`;
   document.getElementById('tipsGameweekLabel').textContent=`GW ${roundNumber}`;
   document.getElementById('tipsMatchCount').textContent=`${roundMatches.length} MATCHER`;
   document.querySelector('#tab-tips h2').innerHTML=`Lämna dina tips · GW ${roundNumber}`;
   document.querySelector('#tab-home .stats .stat:first-child strong').textContent=roundNumber;
-  document.querySelector('#tab-home .grid .card:first-child .bar .muted').textContent=`GW ${roundNumber} · samtliga avsparkstider visas i svensk tid`;
+  
   const adminWeek=document.getElementById('adminGameweekSelect');adminWeek.innerHTML=`<option>GW ${roundNumber}</option>`;
 }
 function fmtSwedish(iso){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(iso));}

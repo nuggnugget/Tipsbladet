@@ -1032,6 +1032,95 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 }
 #tab-home .stat-public-tips .submission-status{display:none!important}
 
+
+/* Mobilanpassning: hela tipsöversikten ska rymmas utan sidscrollning */
+@media(max-width:600px){
+  #publicTipsModal{
+    align-items:flex-start!important;
+    justify-content:center!important;
+    padding:calc(10px + env(safe-area-inset-top)) 8px calc(10px + env(safe-area-inset-bottom))!important;
+    overflow-y:auto!important;
+  }
+  #publicTipsModal .public-tips-modal-panel{
+    width:100%!important;
+    max-width:100%!important;
+    max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+    overflow-y:auto!important;
+    padding:14px 12px!important;
+    border-radius:17px!important;
+    box-sizing:border-box!important;
+  }
+  #publicTipsModal .motgw-modal-head{
+    gap:8px!important;
+    padding-bottom:11px!important;
+    margin-bottom:10px!important;
+  }
+  #publicTipsModal .motgw-modal-kicker{
+    font-size:8px!important;
+    letter-spacing:.11em!important;
+  }
+  #publicTipsModal .motgw-modal-head h2{
+    font-size:21px!important;
+    line-height:1.15!important;
+  }
+  #publicTipsModal .motgw-modal-meta{font-size:10px!important}
+  #publicTipsModal .motgw-modal-close{
+    width:36px!important;height:36px!important;font-size:22px!important;
+  }
+  #publicTipsModal .public-tips-modal-body{
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  #publicTipsModal .reveal-table-wrap{
+    max-height:none!important;
+    overflow:visible!important;
+    margin-top:6px!important;
+  }
+  #publicTipsModal .reveal-table{
+    width:100%!important;
+    min-width:0!important;
+    table-layout:fixed!important;
+    font-size:9px!important;
+  }
+  #publicTipsModal .reveal-table th,
+  #publicTipsModal .reveal-table td{
+    padding:7px 3px!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    line-height:1.2!important;
+  }
+  #publicTipsModal .reveal-table th:first-child,
+  #publicTipsModal .reveal-table td:first-child{
+    width:40%!important;
+    min-width:0!important;
+    position:sticky!important;
+    left:0!important;
+    z-index:2!important;
+    font-size:9px!important;
+  }
+  #publicTipsModal .reveal-table th:not(:first-child),
+  #publicTipsModal .reveal-table td:not(:first-child){
+    width:12%!important;
+    font-size:8px!important;
+    text-align:center!important;
+  }
+  #publicTipsModal .reveal-pill{
+    padding:4px 3px!important;
+    min-width:0!important;
+    font-size:9px!important;
+    border-radius:7px!important;
+    display:inline-block!important;
+  }
+  #publicTipsModal .reveal-scorers{
+    font-size:8px!important;
+    line-height:1.15!important;
+    margin-top:3px!important;
+  }
+  #publicTipsModal .motgw-row td:first-child{
+    font-size:9px!important;
+  }
+}
+
 </style>
 </head>
 <body>

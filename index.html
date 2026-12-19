@@ -1142,6 +1142,9 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 .feedback-survey-success{padding:16px;border:1px solid #22a06b66;border-radius:14px;background:#22a06b12;margin-top:14px}
 @media(max-width:520px){.feedback-survey-panel{padding:19px}.feedback-survey-title{font-size:21px}.feedback-star-wrap,.feedback-star-half{width:37px}.feedback-star-wrap{flex-basis:37px}}
 
+
+.admin-feedback-test-button{position:fixed;right:16px;bottom:18px;z-index:900;background:#263b47;color:#fff;border:1px solid #6f8c9a;border-radius:999px;padding:12px 16px;font-weight:800;box-shadow:0 5px 20px #0003}.admin-feedback-test-button:hover{filter:brightness(1.12)}
+@media(max-width:600px){.admin-feedback-test-button{right:12px;bottom:12px;padding:10px 13px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -1297,6 +1300,7 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 <article class="archive-item"><a href="tidningen/special.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/special.jpg" alt="Omslag Tipsbladet Special" loading="lazy"></a><strong>Tipsbladet Special</strong><p class="tiny">Landslagsuppehållet</p><a href="tidningen/special.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
 </div></div></section>
 <div id="gameweekFeedbackOverlay" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="gameweekFeedbackTitle"><div class="feedback-survey-panel"><div class="feedback-survey-kicker">TIPSBLADET · DIN ÅSIKT RÄKNAS</div><h2 class="feedback-survey-title" id="gameweekFeedbackTitle">Hur tycker du att Tipsbladet fungerar?</h2><p class="feedback-survey-copy" id="gameweekFeedbackIntro">Innan du skickar in nästa omgångs tips vill vi gärna få ett snabbt omdöme om den avslutade omgången.</p><div id="gameweekFeedbackForm"><div style="font-weight:800;text-align:center">Ge Tipsbladet ett betyg</div><div class="feedback-stars" id="gameweekFeedbackStars" aria-label="Välj betyg från noll till fem stjärnor"></div><button type="button" class="feedback-zero-button" id="feedbackZeroButton" onclick="setGameweekFeedbackRating(0)">0 stjärnor</button><div class="feedback-rating-caption" id="gameweekFeedbackRatingCaption">Välj 0–5 stjärnor</div><label class="field" for="gameweekFeedbackText">Vad tycker du? (minst tre ord)</label><textarea id="gameweekFeedbackText" class="feedback-textarea feedback-survey-text" maxlength="2000" placeholder="Berätta gärna vad du gillar eller vad vi kan förbättra…"></textarea><p id="gameweekFeedbackMsg" class="tiny" role="status" aria-live="polite"></p><div class="feedback-survey-actions"><button type="button" class="secondary" onclick="closeGameweekFeedback()">Senare</button><button type="button" class="primary" id="submitGameweekFeedbackButton" onclick="submitGameweekFeedback()">Skicka feedback</button></div></div><div id="gameweekFeedbackSuccess" class="feedback-survey-success hide" role="status"><strong>Tack för din feedback!</strong><p style="margin:6px 0 12px">Ditt svar är registrerat. Nu kan du fortsätta och spara dina tips.</p><button type="button" class="primary" onclick="closeGameweekFeedback()">Fortsätt till tipsen</button></div></div></div>
+<button type="button" id="adminFeedbackTestButton" class="admin-feedback-test-button hide" onclick="openGameweekFeedbackTest()">★ Testa feedbackenkäten</button>
 <div id="feedbackInboxOverlay" class="settings-overlay hide" role="dialog" aria-modal="true" aria-labelledby="feedbackInboxTitle" onclick="if(event.target===this)closeFeedbackInbox()"><div class="settings-panel"><div class="settings-head"><div><h2 id="feedbackInboxTitle">Inkorg</h2><p class="muted" style="font-size:12px;margin:4px 0 0">Nya tips och feedback</p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="secondary" id="enableAdminNotifications" onclick="enableAdminNotifications()">Aktivera notiser</button><button type="button" class="secondary" onclick="loadFeedbackInbox()">Uppdatera</button><button class="settings-close" type="button" aria-label="Stäng inkorg" onclick="closeFeedbackInbox()">×</button></div></div><div id="feedbackInbox"><p class="tiny">Laddar feedback…</p></div></div></div>
 <div id="pushConsentModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="pushConsentTitle"><div class="motgw-modal-panel" style="max-width:440px"><div class="motgw-modal-head"><div><div class="motgw-modal-kicker">TIPSBLADET · NOTISER</div><h2 id="pushConsentTitle">Vill du få notifieringar?</h2><p class="motgw-modal-meta">Få besked om viktiga händelser i tävlingen, till exempel när tipsen låses eller resultaten publiceras.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="primary" id="pushConsentEnable" onclick="answerPushConsent(true)">Aktivera notifieringar</button><button type="button" class="secondary" onclick="answerPushConsent(false)">Inte nu</button></div><p id="pushConsentMsg" class="tiny" role="status" aria-live="polite"></p></div></div>
 <div id="settingsOverlay" class="settings-overlay hide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" onclick="if(event.target===this)closeSettings()"><div class="settings-panel"><div class="settings-head"><div><h2 id="settingsTitle">Inställningar</h2><p class="muted" style="font-size:12px;margin:4px 0 0">Utseende och kontoinställningar</p></div><button class="settings-close" type="button" aria-label="Stäng inställningar" onclick="closeSettings()">×</button></div><div class="settings-section"><div class="settings-theme-row"><div><strong>Utseende</strong><p class="muted" style="font-size:12px;margin:4px 0 0">Välj ljust eller mörkt läge.</p></div><div class="theme-control"><span class="theme-label" id="themeLabel">Mörkt</span><button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Växla mellan mörkt och ljust läge" onclick="toggleTheme()"><span class="knob" id="themeKnob" aria-hidden="true">☾</span></button></div></div></div><div class="settings-section"><h3>Notifieringar</h3><p class="muted" style="font-size:13px">Välj om Tipsbladet får skicka pushnotiser till den här enheten. Du kan ändra dig när som helst.</p><div class="settings-theme-row"><div><strong id="pushPreferenceLabel">Notifieringar av</strong><p id="pushPreferenceHelp" class="muted" style="font-size:12px;margin:4px 0 0">Hämtar inställning…</p></div><button type="button" class="secondary" id="pushSettingsButton" onclick="togglePushFromSettings()">Aktivera</button></div><p id="pushSettingsMsg" class="tiny" role="status" aria-live="polite"></p></div><div class="settings-section">
@@ -1377,6 +1381,7 @@ let feedbackRequiredGameweekId = null;
 let feedbackRequiredGameweekNumber = null;
 let gameweekFeedbackSubmitted = false;
 let gameweekFeedbackRating = null;
+let gameweekFeedbackTestMode = false;
 let commentsDisplayGameweekId = null;
 let commentsDisplayGameweekNumber = null;
 let lockRefreshStarted = false;
@@ -1786,7 +1791,7 @@ async function login(){
   if(error){msg.textContent='Supabase säger: '+error.message+' (kod: '+(error.code || error.status || 'okänd')+')';button.disabled=false;return;}
   const {data:profileData,error:profileError}=await supabaseClient.from('profiles').select('id,username,display_name,role,is_competitor').eq('id',data.user.id).single();
   if(profileError || !profileData){await supabaseClient.auth.signOut();msg.textContent='Kontot saknar en korrekt Tipsbladet-profil. Kontakta administratören.';button.disabled=false;return;}
-  currentProfile=profileData;currentUser=profileData.display_name;await recordMyLogin();Object.keys(tipState).forEach(k=>delete tipState[k]);
+  currentProfile=profileData;currentUser=profileData.display_name;document.getElementById('adminFeedbackTestButton')?.classList.toggle('hide',profileData.role!=='admin');await recordMyLogin();Object.keys(tipState).forEach(k=>delete tipState[k]);
   document.getElementById('loginView').classList.add('hide');document.getElementById('appView').classList.remove('hide');
   document.getElementById('welcome').textContent='Hej, '+currentUser+'!';
   document.getElementById('userLabel').textContent=currentUser;
@@ -1808,7 +1813,7 @@ async function restoreExistingSession(){
       if(msg) msg.textContent='Din sparade session hittades, men profilen kunde inte hämtas. Försök logga in igen.';
       return;
     }
-    currentProfile=profileData;currentUser=profileData.display_name;
+    currentProfile=profileData;currentUser=profileData.display_name;document.getElementById('adminFeedbackTestButton')?.classList.toggle('hide',profileData.role!=='admin');
     // Registrera en första känd tid för redan sparade sessioner utan att skriva över
     // en tidigare riktig inloggning vid varje sidladdning.
     try{
@@ -1886,7 +1891,22 @@ function updateGameweekFeedbackStars(){
  if(caption)caption.textContent=gameweekFeedbackRating===null?'Välj 0–5 stjärnor':`${String(gameweekFeedbackRating).replace('.',',')} av 5 stjärnor`;
  document.getElementById('feedbackZeroButton')?.classList.toggle('selected',gameweekFeedbackRating===0);
 }
+function openGameweekFeedbackTest(){
+ if(currentProfile?.role!=='admin')return;
+ gameweekFeedbackTestMode=true;gameweekFeedbackRating=null;
+ const overlay=document.getElementById('gameweekFeedbackOverlay');if(!overlay)return;
+ document.getElementById('gameweekFeedbackTitle').textContent='Test av Tipsbladets feedbackenkät';
+ document.getElementById('gameweekFeedbackIntro').textContent='Det här är ett test. Svaret sparas som ett testmeddelande i admin-inkorgen och påverkar inte någon riktig omgång eller spärr.';
+ document.getElementById('gameweekFeedbackForm').classList.remove('hide');
+ document.getElementById('gameweekFeedbackSuccess').classList.add('hide');
+ document.getElementById('gameweekFeedbackMsg').textContent='';
+ document.getElementById('gameweekFeedbackText').value='';
+ document.getElementById('submitGameweekFeedbackButton').textContent='Skicka testfeedback';
+ resetGameweekFeedbackModal();
+ overlay.classList.remove('hide');document.body.style.overflow='hidden';
+}
 function openGameweekFeedback(){
+ gameweekFeedbackTestMode=false;document.getElementById('submitGameweekFeedbackButton').textContent='Skicka feedback';
  if(!feedbackRequiredGameweekId||gameweekFeedbackSubmitted)return;
  const overlay=document.getElementById('gameweekFeedbackOverlay');if(!overlay)return;
  document.getElementById('gameweekFeedbackTitle').textContent=`Hur tycker du att Tipsbladet fungerade i GW ${feedbackRequiredGameweekNumber}?`;
@@ -1897,6 +1917,7 @@ function openGameweekFeedback(){
  overlay.classList.remove('hide');document.body.style.overflow='hidden';
 }
 function closeGameweekFeedback(){
+ gameweekFeedbackTestMode=false;document.getElementById('submitGameweekFeedbackButton').textContent='Skicka feedback';
  const overlay=document.getElementById('gameweekFeedbackOverlay');if(overlay){overlay.classList.add('hide');document.body.style.overflow='';}
 }
 async function submitGameweekFeedback(){
@@ -1907,14 +1928,19 @@ async function submitGameweekFeedback(){
  const wordCount=feedbackText?feedbackText.split(/\s+/).filter(Boolean).length:0;
  if(gameweekFeedbackRating===null){msg.textContent='Välj ett betyg mellan 0 och 5 stjärnor.';return;}
  if(wordCount<3){msg.textContent='Skriv minst tre ord så att vi förstår vad du tycker.';input?.focus();return;}
- if(!feedbackRequiredGameweekId||!currentProfile?.id){msg.textContent='Det finns ingen avslutad omgång att lämna feedback på just nu.';return;}
+ if(!currentProfile?.id){msg.textContent='Du behöver vara inloggad.';return;}
+ if(gameweekFeedbackTestMode&&currentProfile.role!=='admin'){msg.textContent='Testläget är endast tillgängligt för administratören.';return;}
+ if(!gameweekFeedbackTestMode&&!feedbackRequiredGameweekId){msg.textContent='Det finns ingen avslutad omgång att lämna feedback på just nu.';return;}
  button.disabled=true;msg.textContent='Registrerar din feedback…';
  try{
-  const {error}=await supabaseClient.from('gameweek_feedback').insert({gameweek_id:feedbackRequiredGameweekId,user_id:currentProfile.id,rating:gameweekFeedbackRating,feedback_text:feedbackText});
+  let error=null;
+  if(gameweekFeedbackTestMode){const result=await supabaseClient.rpc('submit_gameweek_feedback_test',{p_rating:gameweekFeedbackRating,p_feedback_text:feedbackText});error=result.error;}
+  else{const result=await supabaseClient.from('gameweek_feedback').insert({gameweek_id:feedbackRequiredGameweekId,user_id:currentProfile.id,rating:gameweekFeedbackRating,feedback_text:feedbackText});error=result.error;}
   if(error)throw error;
-  gameweekFeedbackSubmitted=true;
+  if(!gameweekFeedbackTestMode)gameweekFeedbackSubmitted=true;
   document.getElementById('gameweekFeedbackForm').classList.add('hide');
   document.getElementById('gameweekFeedbackSuccess').classList.remove('hide');
+  if(gameweekFeedbackTestMode){document.querySelector('#gameweekFeedbackSuccess strong').textContent='Testfeedbacken är registrerad!';document.querySelector('#gameweekFeedbackSuccess p').textContent='Testsvaret har skickats till admin-inkorgen. Ingen riktig omgång eller deltagarspärr har påverkats.';}
   const saveMsg=document.getElementById('saveMsg');if(saveMsg)saveMsg.textContent='Feedbacken är registrerad. Du kan nu spara dina tips.';
  }catch(error){
   console.error('Kunde inte registrera omgångsfeedback:',error);

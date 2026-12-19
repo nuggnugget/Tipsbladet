@@ -558,6 +558,9 @@ html[data-theme="light"] .stat-public-tips .submission-status small{color:#52636
 #tab-home .home-next-card .kickoff-meta strong{font-size:11px}
 #tab-home .home-next-card .kickoff-meta span{font-size:9px}
 #tab-home .home-next-card .home-tips-link{padding:9px 11px;font-size:11px}
+#tab-home .home-shortcut-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#tab-home .home-shortcut-links button{margin:0!important;min-height:38px;padding:9px 12px;font-size:11px}
+
 @media(max-width:760px){
  #tab-home .home-feature-grid{grid-template-columns:minmax(0,1fr);gap:12px}
  #tab-home .home-feature-card{padding:16px;border-radius:16px}
@@ -1004,7 +1007,10 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 </div>
 <div class="home-feature-grid">
 <div class="card home-feature-card home-newspaper-card" id="latestNewspaperCard"><div class="bar"><div><h2>Senaste numret av Tipsbladet</h2><div class="muted" style="font-size:12px">Nummer 15 · 16 december 2026</div></div><span class="tag">SENASTE NUMRET</span></div><div class="archive-feature"><a class="archive-cover" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener" aria-label="Läs Tipsbladet nummer 15"><img src="tidningen/omslag/nummer-15.jpg" alt="Omslaget till Tipsbladet nummer 15"></a><div class="archive-copy"><h3 style="color:white;margin:0 0 8px">David tar hem omgången – har han något större på gång?</h3><p style="color:#d8e0e2;font-size:13px">Pontus, Glenn och Erik summerar omgång 15. David vinner omgången med 20 poäng och kliver upp som tvåa i tävlingen.</p><a class="archive-read" style="background:#fff;color:#17232b" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener">Läs nummer 15 (PDF) ↗</a><button class="secondary" style="margin-left:7px" onclick="showTab('newspaper',document.querySelector('[data-tab=newspaper]'))">Till tidningsarkivet</button></div></div></div>
-<div class="card home-feature-card home-next-card"><div class="bar next-round-head"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div></div><div class="next-round-tools"><span class="tag" id="gwLockBadge">ÖPPEN</span></div></div><div id="homeFixtures"></div><button class="secondary home-tips-link" style="margin-top:14px" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button></div>
+<div class="card home-feature-card home-next-card"><div class="bar next-round-head"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div></div><div class="next-round-tools"><span class="tag" id="gwLockBadge">ÖPPEN</span></div></div><div id="homeFixtures"></div><div class="home-shortcut-links">
+<button type="button" class="secondary home-tips-link" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button>
+<button type="button" class="secondary home-table-link" onclick="showTab('table',document.querySelector('[data-tab=table]'))">Gå till ställningen</button>
+</div></div>
 </div>
 <div id="gameweekCommentsModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="gameweekCommentsTitle" onclick="if(event.target===this)closeGameweekCommentsModal()">
  <div class="motgw-modal-panel gameweek-comments-modal-panel">

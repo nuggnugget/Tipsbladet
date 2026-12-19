@@ -126,7 +126,7 @@ body.menu-open{overflow:hidden}
 .final-intro{border:1px solid #dce5df;background:linear-gradient(135deg,#f8fbf8,#eef5f0);border-radius:16px;padding:18px 20px;margin-bottom:18px}
 .final-intro h2{margin:0 0 7px}.final-intro p{margin:5px 0;color:#52635b;font-size:13px}
 .final-status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#e4f2e9;color:#176b4b;padding:6px 10px;font-size:10px;font-weight:900;letter-spacing:.07em;margin-bottom:9px}
-.final-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.final-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .final-player{background:#fff;border:1px solid #e3e8e7;border-radius:15px;padding:16px;box-shadow:var(--shadow);min-width:0}
 .final-player h3{margin:0 0 11px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
 .final-player h3 span{font-size:10px;color:#71808a;font-weight:700;letter-spacing:.06em}
@@ -139,7 +139,7 @@ body.menu-open{overflow:hidden}
 @media(max-width:760px){.final-grid{grid-template-columns:1fr}}
 
 /* Compact expandable participant comparisons and live provisional points */
-.final-player{padding:0;overflow:hidden}
+.final-player{padding:0;overflow:hidden;align-self:start;height:max-content}
 .final-player-details{width:100%}
 .final-player-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;cursor:pointer;min-height:58px}
 .final-player-summary::-webkit-details-marker{display:none}
@@ -885,6 +885,40 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 .gameweek-comment-editor textarea{font:inherit;border:1px solid #d6dfd9;border-radius:10px;padding:10px 12px;background:white;color:var(--ink)}
 .gameweek-comment-editor textarea:focus{outline:2px solid rgba(35,132,93,.2);border-color:var(--green2)}
 @media(max-width:600px){.gameweek-comments-list{grid-template-columns:1fr}.gameweek-comment-actions{align-items:flex-end}}
+
+/* Keep all five comparison columns visible inside each participant card */
+.final-player-details .final-compare-wrap{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  margin:0 0 14px !important;
+  padding:0 16px;
+  overflow-x:hidden;
+}
+.final-player-details .final-table{
+  width:100%;
+  min-width:0 !important;
+  table-layout:fixed;
+  font-size:11px;
+}
+.final-player-details .final-table th,
+.final-player-details .final-table td{
+  box-sizing:border-box;
+  padding:6px 3px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.final-player-details .final-table th:nth-child(1),
+.final-player-details .final-table td:nth-child(1){width:9%}
+.final-player-details .final-table th:nth-child(2),
+.final-player-details .final-table td:nth-child(2){width:43%;text-align:left}
+.final-player-details .final-table th:nth-child(3),
+.final-player-details .final-table td:nth-child(3){width:9%;text-align:center}
+.final-player-details .final-table th:nth-child(4),
+.final-player-details .final-table td:nth-child(4){width:20%;text-align:center}
+.final-player-details .final-table th:nth-child(5),
+.final-player-details .final-table td:nth-child(5){width:19%;text-align:right}
+
 </style>
 </head>
 <body>

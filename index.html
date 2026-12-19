@@ -137,6 +137,25 @@ body.menu-open{overflow:hidden}
 .final-table td:last-child{text-align:right;color:#71808a;font-size:10px}
 .final-rules{margin-top:18px}.final-rules h3{margin:0 0 9px}.final-rules ul{margin:0;padding-left:19px;color:#52635b;font-size:13px}
 @media(max-width:760px){.final-grid{grid-template-columns:1fr}}
+
+/* Compact expandable participant comparisons and live provisional points */
+.final-player{padding:0;overflow:hidden}
+.final-player-details{width:100%}
+.final-player-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;cursor:pointer;min-height:58px}
+.final-player-summary::-webkit-details-marker{display:none}
+.final-player-summary::marker{content:""}
+.final-player-name{font-size:16px;font-weight:850;display:flex;align-items:center;gap:9px;min-width:0}
+.final-player-summary-right{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.final-score{font-size:15px;font-weight:900;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+.final-player-count{font-size:9px;color:var(--muted);font-weight:750;letter-spacing:.06em;white-space:nowrap}
+.final-chevron{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .18s ease;flex:0 0 auto;margin:0 3px 4px 2px}
+.final-player-details[open] .final-chevron{transform:rotate(225deg);margin-bottom:-4px}
+.final-score-caption{padding:0 16px 10px;color:var(--muted);font-size:10px}
+.final-player-details>.final-compare-wrap,.final-player-details>p{margin:0 16px 14px}
+.final-player-details .final-table th:last-child,.final-player-details .final-table td:last-child{text-align:right}
+.final-live-points{font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}
+@media(max-width:520px){.final-player-summary{padding:13px 12px;gap:7px}.final-player-summary-right{gap:7px}.final-score{font-size:13px}.final-player-name{font-size:14px}.final-player-count{font-size:8px}.final-player-details>.final-compare-wrap{margin-left:10px;margin-right:10px}}
+
 /* Live Premier League table and season-progress comparison */
 .live-table-card{margin:0 0 18px;border-top:3px solid var(--green)}
 .live-table-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:5px 0 12px}
@@ -982,7 +1001,7 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
  <div id="liveTableContent"><p class="muted">Hämtar Premier League-tabellen…</p></div>
 </div>
 <h3 style="margin:20px 0 6px">Så ligger alla deltagare till</h3>
-<p class="final-compare-note">”Nuvarande plats” visar lagets placering i ligan. ”Skillnad” visar hur många placeringar ditt sluttips ligger från lagets nuvarande position. Alla fem deltagares tips är synliga.</p>
+<p class="final-compare-note">Varje deltagares preliminära poäng räknas enligt tävlingens vanliga regler utifrån dagens tabell. Tryck på pilen vid ett namn för att visa eller dölja personens tabell.</p>
 <div id="finalTables" class="final-grid"><div class="card">Hämtar deltagarnas sluttabeller…</div></div>
 <div class="card final-rules">
  <h3>Regler och poäng</h3>
@@ -1790,16 +1809,24 @@ async function loadFinalTables(){
   host.innerHTML=participants.map(person=>{
    const rows=predictions.filter(x=>x.user_id===person.id).sort((a,b)=>a.predicted_position-b.predicted_position);
    const isMe=person.id===currentProfile.id;
+   let points=0,matched=0;
    const tableRows=rows.map(row=>{
     const name=teamNames.get(row.team_id)||'Okänt lag';
     const current=getLiveTeamForPrediction(name,liveRows);
     const delta=current?row.predicted_position-current.position:null;
+    const distance=delta===null?null:Math.abs(delta);
+    const rowPoints=distance===null?0:distance===0?5:distance===1?3:distance===2?1:0;
+    if(current){points+=rowPoints;matched++;}
     const deltaText=delta===null?'–':delta===0?'Lika':`${delta>0?'+':''}${delta}`;
     const deltaClass=delta===null?'same':delta===0?'same':delta>0?'up':'down';
     const deltaTitle=delta===null?'Lagets nuvarande placering kunde inte matchas':delta===0?'Samma placering som i sluttipset':delta>0?`Sluttipset placerar laget ${delta} placering(ar) lägre än just nu`:`Sluttipset placerar laget ${Math.abs(delta)} placering(ar) högre än just nu`;
-    return `<tr><td>${row.predicted_position}</td><td>${escapeHtml(name)}</td><td>${current?current.position:'–'}</td><td><span class="final-delta ${deltaClass}" title="${deltaTitle}">${deltaText}</span></td></tr>`;
+    return `<tr><td>${row.predicted_position}</td><td>${escapeHtml(name)}</td><td>${current?current.position:'–'}</td><td><span class="final-delta ${deltaClass}" title="${deltaTitle}">${deltaText}</span></td><td class="final-live-points">${current?rowPoints:'–'}</td></tr>`;
    }).join('');
-   return `<article class="final-player ${isMe?'is-me':''}"><h3>${escapeHtml(person.display_name||'Deltagare')}${isMe?'<span class="final-me-label">DITT TIPS</span>':''}<span>${rows.length}/20 PLATSER</span></h3>${rows.length===20?`<div class="final-compare-wrap"><table class="final-table"><thead><tr><th>Tips</th><th>Lag</th><th>Nu</th><th>Skillnad</th></tr></thead><tbody>${tableRows}</tbody></table></div>`:`<p class="tiny">Det finns ${rows.length} av 20 registrerade placeringar för den här deltagaren.</p>`}</article>`;
+   const complete=rows.length===20&&matched===20;
+   const scoreLabel=liveRows.length?`${points} ${complete?'poäng':'poäng*'}`:'– poäng';
+   const scoreNote=complete?'Preliminär poängsumma enligt tävlingens regler':`Preliminär summa; ${matched} av ${rows.length} lag kunde jämföras`;
+   const body=rows.length===20?`<div class="final-compare-wrap"><table class="final-table"><thead><tr><th>Tips</th><th>Lag</th><th>Nu</th><th>Skillnad</th><th>Poäng</th></tr></thead><tbody>${tableRows}</tbody></table></div>`:`<p class="tiny">Det finns ${rows.length} av 20 registrerade placeringar för den här deltagaren.</p>`;
+   return `<article class="final-player ${isMe?'is-me':''}"><details class="final-player-details"><summary class="final-player-summary"><span class="final-player-name">${escapeHtml(person.display_name||'Deltagare')}${isMe?'<span class="final-me-label">DITT TIPS</span>':''}</span><span class="final-player-summary-right"><span class="final-score" title="${scoreNote}">${scoreLabel}</span><span class="final-player-count">${rows.length}/20 PLATSER</span><span class="final-chevron" aria-hidden="true"></span></span></summary><div class="final-score-caption">${scoreNote}. Poäng per lag: 5 exakt, 3 en placering fel, 1 två placeringar fel, annars 0.</div>${body}</details></article>`;
   }).join('');
  }catch(error){
   console.error('Kunde inte läsa sluttabellerna:',error);

@@ -1121,6 +1121,27 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
   }
 }
 
+
+/* Tipsbladet gameweek feedback */
+.feedback-survey-panel{width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 24px 80px #0007}
+.feedback-survey-kicker{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+.feedback-survey-title{font-size:24px;line-height:1.15;margin:0 0 8px}
+.feedback-survey-copy{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 18px}
+.feedback-stars{display:flex;justify-content:center;gap:3px;margin:12px 0 6px}
+.feedback-star-wrap{position:relative;width:42px;height:46px;flex:0 0 42px}
+.feedback-star-half{position:absolute;inset:0;width:42px;height:46px;border:0;background:transparent;color:#64748b;font-size:39px;line-height:46px;padding:0;cursor:pointer}
+.feedback-star-half:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}
+.feedback-star-half.left{clip-path:inset(0 50% 0 0)}
+.feedback-star-half.right{clip-path:inset(0 0 0 50%)}
+.feedback-star-half.selected{color:#f5b82e}
+.feedback-rating-caption{text-align:center;font-size:13px;font-weight:800;min-height:20px;margin-bottom:16px}
+.feedback-zero-button{display:block;margin:0 auto 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);padding:6px 13px;font-size:12px}
+.feedback-zero-button.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:800}
+.feedback-survey-text{width:100%;min-height:112px;resize:vertical}
+.feedback-survey-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.feedback-survey-success{padding:16px;border:1px solid #22a06b66;border-radius:14px;background:#22a06b12;margin-top:14px}
+@media(max-width:520px){.feedback-survey-panel{padding:19px}.feedback-survey-title{font-size:21px}.feedback-star-wrap,.feedback-star-half{width:37px}.feedback-star-wrap{flex-basis:37px}}
+
 </style>
 </head>
 <body>
@@ -1275,6 +1296,7 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 <article class="archive-item"><a href="tidningen/nummer-1.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-1.jpg" alt="Omslag Tipsbladet nummer 1" loading="lazy"></a><strong>Tipsbladet · nummer 1</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-1.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
 <article class="archive-item"><a href="tidningen/special.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/special.jpg" alt="Omslag Tipsbladet Special" loading="lazy"></a><strong>Tipsbladet Special</strong><p class="tiny">Landslagsuppehållet</p><a href="tidningen/special.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
 </div></div></section>
+<div id="gameweekFeedbackOverlay" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="gameweekFeedbackTitle"><div class="feedback-survey-panel"><div class="feedback-survey-kicker">TIPSBLADET · DIN ÅSIKT RÄKNAS</div><h2 class="feedback-survey-title" id="gameweekFeedbackTitle">Hur tycker du att Tipsbladet fungerar?</h2><p class="feedback-survey-copy" id="gameweekFeedbackIntro">Innan du skickar in nästa omgångs tips vill vi gärna få ett snabbt omdöme om den avslutade omgången.</p><div id="gameweekFeedbackForm"><div style="font-weight:800;text-align:center">Ge Tipsbladet ett betyg</div><div class="feedback-stars" id="gameweekFeedbackStars" aria-label="Välj betyg från noll till fem stjärnor"></div><button type="button" class="feedback-zero-button" id="feedbackZeroButton" onclick="setGameweekFeedbackRating(0)">0 stjärnor</button><div class="feedback-rating-caption" id="gameweekFeedbackRatingCaption">Välj 0–5 stjärnor</div><label class="field" for="gameweekFeedbackText">Vad tycker du? (minst tre ord)</label><textarea id="gameweekFeedbackText" class="feedback-textarea feedback-survey-text" maxlength="2000" placeholder="Berätta gärna vad du gillar eller vad vi kan förbättra…"></textarea><p id="gameweekFeedbackMsg" class="tiny" role="status" aria-live="polite"></p><div class="feedback-survey-actions"><button type="button" class="secondary" onclick="closeGameweekFeedback()">Senare</button><button type="button" class="primary" id="submitGameweekFeedbackButton" onclick="submitGameweekFeedback()">Skicka feedback</button></div></div><div id="gameweekFeedbackSuccess" class="feedback-survey-success hide" role="status"><strong>Tack för din feedback!</strong><p style="margin:6px 0 12px">Ditt svar är registrerat. Nu kan du fortsätta och spara dina tips.</p><button type="button" class="primary" onclick="closeGameweekFeedback()">Fortsätt till tipsen</button></div></div></div>
 <div id="feedbackInboxOverlay" class="settings-overlay hide" role="dialog" aria-modal="true" aria-labelledby="feedbackInboxTitle" onclick="if(event.target===this)closeFeedbackInbox()"><div class="settings-panel"><div class="settings-head"><div><h2 id="feedbackInboxTitle">Inkorg</h2><p class="muted" style="font-size:12px;margin:4px 0 0">Nya tips och feedback</p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="secondary" id="enableAdminNotifications" onclick="enableAdminNotifications()">Aktivera notiser</button><button type="button" class="secondary" onclick="loadFeedbackInbox()">Uppdatera</button><button class="settings-close" type="button" aria-label="Stäng inkorg" onclick="closeFeedbackInbox()">×</button></div></div><div id="feedbackInbox"><p class="tiny">Laddar feedback…</p></div></div></div>
 <div id="pushConsentModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="pushConsentTitle"><div class="motgw-modal-panel" style="max-width:440px"><div class="motgw-modal-head"><div><div class="motgw-modal-kicker">TIPSBLADET · NOTISER</div><h2 id="pushConsentTitle">Vill du få notifieringar?</h2><p class="motgw-modal-meta">Få besked om viktiga händelser i tävlingen, till exempel när tipsen låses eller resultaten publiceras.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="primary" id="pushConsentEnable" onclick="answerPushConsent(true)">Aktivera notifieringar</button><button type="button" class="secondary" onclick="answerPushConsent(false)">Inte nu</button></div><p id="pushConsentMsg" class="tiny" role="status" aria-live="polite"></p></div></div>
 <div id="settingsOverlay" class="settings-overlay hide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" onclick="if(event.target===this)closeSettings()"><div class="settings-panel"><div class="settings-head"><div><h2 id="settingsTitle">Inställningar</h2><p class="muted" style="font-size:12px;margin:4px 0 0">Utseende och kontoinställningar</p></div><button class="settings-close" type="button" aria-label="Stäng inställningar" onclick="closeSettings()">×</button></div><div class="settings-section"><div class="settings-theme-row"><div><strong>Utseende</strong><p class="muted" style="font-size:12px;margin:4px 0 0">Välj ljust eller mörkt läge.</p></div><div class="theme-control"><span class="theme-label" id="themeLabel">Mörkt</span><button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Växla mellan mörkt och ljust läge" onclick="toggleTheme()"><span class="knob" id="themeKnob" aria-hidden="true">☾</span></button></div></div></div><div class="settings-section"><h3>Notifieringar</h3><p class="muted" style="font-size:13px">Välj om Tipsbladet får skicka pushnotiser till den här enheten. Du kan ändra dig när som helst.</p><div class="settings-theme-row"><div><strong id="pushPreferenceLabel">Notifieringar av</strong><p id="pushPreferenceHelp" class="muted" style="font-size:12px;margin:4px 0 0">Hämtar inställning…</p></div><button type="button" class="secondary" id="pushSettingsButton" onclick="togglePushFromSettings()">Aktivera</button></div><p id="pushSettingsMsg" class="tiny" role="status" aria-live="polite"></p></div><div class="settings-section">
@@ -1351,6 +1373,10 @@ let myGameweekComment = null;
 let gameweekCommentLoadError = null;
 let previousCompletedGameweekId = null;
 let previousCompletedGameweekNumber = null;
+let feedbackRequiredGameweekId = null;
+let feedbackRequiredGameweekNumber = null;
+let gameweekFeedbackSubmitted = false;
+let gameweekFeedbackRating = null;
 let commentsDisplayGameweekId = null;
 let commentsDisplayGameweekNumber = null;
 let lockRefreshStarted = false;
@@ -1550,6 +1576,21 @@ async function loadTipData(){
     .sort((a,b)=>b.week.number-a.week.number)[0];
   previousCompletedGameweekId=previousCompleted?.week.id||null;
   previousCompletedGameweekNumber=previousCompleted?.week.number||null;
+  const previousWithResults=weeks.map(w=>({week:w,matches:allMatches.filter(m=>m.gameweek_id===w.id)}))
+    .filter(x=>x.week.number<roundNumber&&x.matches.length===10)
+    .filter(x=>x.matches.every(m=>m.home_score!==null&&m.home_score!==undefined&&m.away_score!==null&&m.away_score!==undefined&&Date.parse(m.kickoff_at)<now))
+    .sort((a,b)=>b.week.number-a.week.number)[0];
+  feedbackRequiredGameweekId=(currentProfile?.role==='admin'||currentProfile?.is_competitor===false)?(previousWithResults?.week.id||null):null;
+  feedbackRequiredGameweekNumber=feedbackRequiredGameweekId?previousWithResults.week.number:null;
+  gameweekFeedbackSubmitted=false;
+  gameweekFeedbackRating=null;
+  if(feedbackRequiredGameweekId){
+    const {data:myFeedback,error:myFeedbackError}=await supabaseClient.from('gameweek_feedback').select('id,rating,feedback_text').eq('gameweek_id',feedbackRequiredGameweekId).eq('user_id',currentProfile.id).maybeSingle();
+    if(myFeedbackError)throw myFeedbackError;
+    gameweekFeedbackSubmitted=!!myFeedback;
+    if(myFeedback)gameweekFeedbackRating=Number(myFeedback.rating);
+  }
+  resetGameweekFeedbackModal();
   roundMatches=selected.matches.map(m=>({
     source_row:m.source_row, gameweek:roundNumber, db_match_id:m.id,
     home_team_id:m.home_team_id, away_team_id:m.away_team_id, kickoff_utc:m.kickoff_at, home:teams.get(m.home_team_id)||'Okänt lag',
@@ -1815,6 +1856,72 @@ async function sendFeedback(){
   msg.textContent=error?.code==='42P01'||error?.code==='PGRST205'?'Feedbackfunktionen behöver aktiveras av administratören i databasen.':'Kunde inte skicka feedback just nu. Försök igen.';
  }finally{button.disabled=false;}
 }
+function resetGameweekFeedbackModal(){
+ const host=document.getElementById('gameweekFeedbackStars');
+ if(!host)return;
+ host.innerHTML='';
+ for(let star=1;star<=5;star++){
+  const wrap=document.createElement('span');wrap.className='feedback-star-wrap';
+  for(const half of [0.5,1]){
+   const btn=document.createElement('button');btn.type='button';btn.className='feedback-star-half '+(half===0.5?'left':'right');
+   btn.textContent='★';btn.setAttribute('aria-label',`${star-(half===0.5?0.5:0)} av 5 stjärnor`);
+   btn.onclick=()=>setGameweekFeedbackRating(star-(half===0.5?0.5:0));wrap.appendChild(btn);
+  }
+  host.appendChild(wrap);
+ }
+ updateGameweekFeedbackStars();
+}
+function setGameweekFeedbackRating(value){
+ if(!Number.isFinite(Number(value))||value<0||value>5||Number(value)*2!==Math.round(Number(value)*2))return;
+ gameweekFeedbackRating=Number(value);updateGameweekFeedbackStars();
+}
+function updateGameweekFeedbackStars(){
+ const host=document.getElementById('gameweekFeedbackStars');if(!host)return;
+ host.querySelectorAll('.feedback-star-half').forEach((btn,index)=>{
+  const value=Math.floor(index/2)+((index%2)===0?0.5:0);
+  btn.classList.toggle('selected',gameweekFeedbackRating!==null&&value<=gameweekFeedbackRating);
+  btn.setAttribute('aria-pressed',String(gameweekFeedbackRating!==null&&value<=gameweekFeedbackRating));
+ });
+ const caption=document.getElementById('gameweekFeedbackRatingCaption');
+ if(caption)caption.textContent=gameweekFeedbackRating===null?'Välj 0–5 stjärnor':`${String(gameweekFeedbackRating).replace('.',',')} av 5 stjärnor`;
+ document.getElementById('feedbackZeroButton')?.classList.toggle('selected',gameweekFeedbackRating===0);
+}
+function openGameweekFeedback(){
+ if(!feedbackRequiredGameweekId||gameweekFeedbackSubmitted)return;
+ const overlay=document.getElementById('gameweekFeedbackOverlay');if(!overlay)return;
+ document.getElementById('gameweekFeedbackTitle').textContent=`Hur tycker du att Tipsbladet fungerade i GW ${feedbackRequiredGameweekNumber}?`;
+ document.getElementById('gameweekFeedbackIntro').textContent=`Innan du skickar in dina tips för GW ${roundNumber} vill vi gärna få ett snabbt omdöme om GW ${feedbackRequiredGameweekNumber}.`;
+ document.getElementById('gameweekFeedbackForm').classList.remove('hide');
+ document.getElementById('gameweekFeedbackSuccess').classList.add('hide');
+ document.getElementById('gameweekFeedbackMsg').textContent='';
+ overlay.classList.remove('hide');document.body.style.overflow='hidden';
+}
+function closeGameweekFeedback(){
+ const overlay=document.getElementById('gameweekFeedbackOverlay');if(overlay){overlay.classList.add('hide');document.body.style.overflow='';}
+}
+async function submitGameweekFeedback(){
+ const msg=document.getElementById('gameweekFeedbackMsg');
+ const button=document.getElementById('submitGameweekFeedbackButton');
+ const input=document.getElementById('gameweekFeedbackText');
+ const feedbackText=(input?.value||'').trim();
+ const wordCount=feedbackText?feedbackText.split(/\s+/).filter(Boolean).length:0;
+ if(gameweekFeedbackRating===null){msg.textContent='Välj ett betyg mellan 0 och 5 stjärnor.';return;}
+ if(wordCount<3){msg.textContent='Skriv minst tre ord så att vi förstår vad du tycker.';input?.focus();return;}
+ if(!feedbackRequiredGameweekId||!currentProfile?.id){msg.textContent='Det finns ingen avslutad omgång att lämna feedback på just nu.';return;}
+ button.disabled=true;msg.textContent='Registrerar din feedback…';
+ try{
+  const {error}=await supabaseClient.from('gameweek_feedback').insert({gameweek_id:feedbackRequiredGameweekId,user_id:currentProfile.id,rating:gameweekFeedbackRating,feedback_text:feedbackText});
+  if(error)throw error;
+  gameweekFeedbackSubmitted=true;
+  document.getElementById('gameweekFeedbackForm').classList.add('hide');
+  document.getElementById('gameweekFeedbackSuccess').classList.remove('hide');
+  const saveMsg=document.getElementById('saveMsg');if(saveMsg)saveMsg.textContent='Feedbacken är registrerad. Du kan nu spara dina tips.';
+ }catch(error){
+  console.error('Kunde inte registrera omgångsfeedback:',error);
+  msg.textContent=error?.code==='23505'?'Du har redan lämnat feedback för den här omgången.':(error?.message||'Kunde inte registrera feedbacken. Försök igen.');
+ }finally{button.disabled=false;}
+}
+
 function openFeedbackInbox(){
  if(currentProfile?.role!=='admin')return;
  const overlay=document.getElementById('feedbackInboxOverlay');
@@ -1914,7 +2021,7 @@ async function loadFeedbackInbox(){
    const date=new Date(item.created_at);
    const stamp=Number.isNaN(date.getTime())?'Okänt datum':date.toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'});
    const isFeedback=item.event_type==='feedback';
-   const title=isFeedback?'Ny feedback':'Nya tips inlämnade';
+   const title=isFeedback?'Omgångsfeedback':'Nya tips inlämnade';
    return `<article class="notification-item ${item.read_at?'':'unread'}"><div class="feedback-meta"><strong>${escapeHtml(names.get(item.user_id)||'Deltagare')}</strong><span>${escapeHtml(stamp)}</span></div><div class="notification-title">${title}</div><p class="notification-body">${escapeHtml(item.message||'')}</p></article>`;
   }).join('');
  }catch(error){
@@ -2479,6 +2586,7 @@ async function saveTips(){
   const msg=document.getElementById('saveMsg');
   if(!currentProfile){msg.textContent='Du måste vara inloggad för att spara tips.';return;}
   if(isLocked()){msg.textContent='Omgången är låst. Inga ändringar tillåts efter första avspark.';render();return;}
+  if(feedbackRequiredGameweekId&&!gameweekFeedbackSubmitted){msg.textContent=`Vänligen lämna feedback för GW ${feedbackRequiredGameweekNumber} först.`;openGameweekFeedback();return;}
   const values=roundMatches.map((m,i)=>({match:m,score:getTipScore(i)}));
   const missingMatches=values.filter(v=>!/^\d+\s*[-–:]\s*\d+$/.test(v.score)).map(v=>v.match.home+' – '+v.match.away);
   if(missingMatches.length){msg.textContent='Du har glömt att tippa: '+missingMatches.join(', ')+'.';updateTipValidation();return;}
@@ -2491,7 +2599,7 @@ async function saveTips(){
   });
   const button=document.getElementById('saveTipsButton');button.disabled=true;msg.textContent='Sparar dina tips i databasen…';
   const {error}=await supabaseClient.from('predictions').upsert(rows,{onConflict:'match_id,user_id'});
-  if(error){console.error('Kunde inte spara tips:',error);msg.textContent=error.message?.includes('locked')?'Omgången hann låsas vid första avspark. Dina tips kunde inte ändras.':'Kunde inte spara tipsen: '+error.message;button.disabled=isLocked();updateTipValidation();return;}
+  if(error){console.error('Kunde inte spara tips:',error);if(error.message?.includes('Vänligen lämna feedback')){msg.textContent=error.message;gameweekFeedbackSubmitted=false;openGameweekFeedback();}else{msg.textContent=error.message?.includes('locked')?'Omgången hann låsas vid första avspark. Dina tips kunde inte ändras.':'Kunde inte spara tipsen: '+error.message;}button.disabled=isLocked();updateTipValidation();return;}
   try{const {error:noticeError}=await supabaseClient.from('admin_notifications').insert({event_type:'prediction',user_id:currentProfile.id,message:`${currentProfile.display_name||currentProfile.username} har lämnat in sina tips för GW ${roundNumber}.`});if(noticeError)console.warn('Tipsen sparades, men adminaviseringen kunde inte skapas:',noticeError);}catch(noticeError){console.warn('Tipsen sparades, men adminaviseringen kunde inte skapas:',noticeError);}
   try{await loadTipData();render();msg.textContent='Din gissning har registrerats, lycka till!';}
   catch(loadError){console.error('Tips sparade men kunde inte läsas tillbaka:',loadError);msg.textContent='Tipsen skickades till databasen, men kunde inte läsas tillbaka: '+loadError.message;}

@@ -873,6 +873,15 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 .comments-open-button:hover{background:rgba(214,190,115,.22);border-color:#d6be73}
 .gameweek-comments-modal-panel{max-width:680px}
 .gameweek-comments-modal-content{padding-top:16px}
+.gameweek-comments-modal-panel .gameweek-comment-item{
+ background:#192832!important;
+ border:1px solid #344650!important;
+ color:#edf3f4!important;
+}
+.gameweek-comments-modal-panel .gameweek-comment-name{color:#d8eadf!important}
+.gameweek-comments-modal-panel .gameweek-comment-text{color:#edf3f4!important}
+.gameweek-comments-modal-panel .gameweek-comments-list>.muted{color:#aab8bf!important}
+
 .gameweek-comments-status{display:flex;justify-content:flex-end}
 .gameweek-comments-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
 .gameweek-comment-item{background:#f6f8f4;border:1px solid #e5ebe6;border-radius:12px;padding:12px 14px;min-width:0}
@@ -2161,6 +2170,9 @@ function openMatchOfGwModal(){
 function closeMatchOfGwModal(){const modal=document.getElementById('motgwModal');if(modal){modal.classList.add('hide');document.body.style.overflow='';}}
 function openPublicTipsModal(){
  if(!roundReleased||!isLocked())return;
+ // Sammanställningen ska aldrig ligga ovanpå kommentarsrutan.
+ closeGameweekCommentsModal();
+ closeMatchOfGwModal();
  const modal=document.getElementById('publicTipsModal');
  const modalBody=document.getElementById('publicTipsModalBody');
  const previewBody=document.getElementById('publicTipsBody');
@@ -2208,6 +2220,9 @@ async function loadGameweekComments(){
 function openGameweekCommentsModal(){
   const modal=document.getElementById('gameweekCommentsModal');
   if(!modal)return;
+  // Modalerna ska vara fristående: stäng övriga innan kommentarerna öppnas.
+  closePublicTipsModal();
+  closeMatchOfGwModal();
   renderGameweekComments();
   modal.classList.remove('hide');
   document.body.style.overflow='hidden';

@@ -1152,43 +1152,34 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 /* Kompakt mobil ställning: deltagaren överst, poängen i fyra lättlästa fält. */
 @media(max-width:760px){
  #tab-table .card{min-width:0;overflow:hidden}
- #tab-table .table{display:block;width:100%;max-width:100%;overflow:visible;border-collapse:separate}
- #tab-table .table thead{display:none}
- #tab-table .table tbody{display:grid;gap:9px;width:100%}
- #tab-table .table tbody tr{
-  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:0 12px;width:100%;box-sizing:border-box;padding:43px 11px 9px;
-  border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025);
+ #tab-table .table{
+  display:table;width:100%;max-width:100%;table-layout:fixed;
+  border-collapse:collapse;overflow:visible;
  }
- #tab-table .table tbody tr:first-child{background:#24352b!important;border-color:#385343}
- #tab-table .table tbody td{
-  display:block;min-width:0;box-sizing:border-box;padding:9px 3px 7px;
-  border-bottom:1px solid var(--line);font-size:12px;line-height:1.2;
-  white-space:normal;text-align:left;
+ #tab-table .table thead{display:table-header-group}
+ #tab-table .table tbody{display:table-row-group;width:100%}
+ #tab-table .table tr{display:table-row;width:auto;padding:0;border:0;border-radius:0;background:transparent}
+ #tab-table .table tbody tr:first-child{background:#24352b!important}
+ #tab-table .table th,#tab-table .table td{
+  display:table-cell;box-sizing:border-box;padding:10px 3px;
+  font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;
+  text-align:center;vertical-align:middle;
  }
- #tab-table .table tbody td:nth-child(1){
-  position:absolute;left:11px;top:8px;width:29px;padding:0;border:0;
- }
- #tab-table .table tbody td:nth-child(2){
-  position:absolute;left:49px;right:75px;top:12px;padding:0;border:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;
- }
- #tab-table .table tbody td:nth-child(3){
-  position:absolute;right:11px;top:12px;padding:0;border:0;text-align:right;font-size:11px;
- }
- #tab-table .table tbody td:nth-child(n+4)::before{
-  display:block;margin-bottom:4px;color:#a1b0b6;font-size:9px;
-  font-weight:800;letter-spacing:.045em;text-transform:uppercase;
- }
- #tab-table .table tbody td:nth-child(4)::before{content:"Match"}
- #tab-table .table tbody td:nth-child(5)::before{content:"GW-bonus"}
- #tab-table .table tbody td:nth-child(6)::before{content:"Målskytt"}
- #tab-table .table tbody td:nth-child(7)::before{content:"Totalt"}
- #tab-table .table tbody td:nth-child(7){font-weight:900;color:#9fe0bb}
- #tab-table .table tbody td:nth-child(7)::before{color:#9fe0bb}
- #tab-table .rank{width:27px;height:27px;border-radius:8px}
+ #tab-table .table th{font-size:8px;letter-spacing:0;text-align:center}
+ #tab-table .table th:nth-child(1),#tab-table .table td:nth-child(1){width:8%}
+ #tab-table .table th:nth-child(2),#tab-table .table td:nth-child(2){width:29%;text-align:left}
+ #tab-table .table th:nth-child(3),#tab-table .table td:nth-child(3){display:none}
+ #tab-table .table th:nth-child(4),#tab-table .table td:nth-child(4){width:15%}
+ #tab-table .table th:nth-child(5),#tab-table .table td:nth-child(5){width:13%}
+ #tab-table .table th:nth-child(6),#tab-table .table td:nth-child(6){width:15%}
+ #tab-table .table th:nth-child(7),#tab-table .table td:nth-child(7){width:20%}
+ #tab-table .table td:nth-child(2){font-size:10px;font-weight:700}
+ #tab-table .rank{width:23px;height:23px;border-radius:7px;font-size:10px}
+ #tab-table .mobile-rank-movement{display:block;margin-top:3px;font-size:9px;font-weight:800;white-space:nowrap}
+ #tab-table .points{font-size:11px;font-weight:950}
  #tab-table .footer{font-size:12px;line-height:1.45}
 }
+@media(min-width:761px){#tab-table .mobile-rank-movement{display:none}}
 
 </style>
 </head>
@@ -2146,7 +2137,7 @@ async function loadLeaderboard(){
       const personId=[...totals.entries()].find(([,v])=>v.name===p.name)?.[0];
       let movement='–';
       if(latestCompleteWeek&&personId){const before=priorRank.get(personId),now=i+1,diff=before-now;movement=diff>0?`<span class="rank-up">↑ ${diff}</span>`:diff<0?`<span class="rank-down">↓ ${Math.abs(diff)}</span>`:'<span class="rank-same">—</span>';}
-      return `<tr><td><span class="rank">${i+1}</span></td><td><strong>${escapeHtml(p.name)}</strong></td><td>${movement}</td><td>${p.match_points}</td><td>${p.gameweek_bonus}</td><td>${p.goalscorer_bonus}</td><td class="points">${p.total_points}</td></tr>`;
+      return `<tr><td><span class="rank">${i+1}</span></td><td><strong>${escapeHtml(p.name)}</strong><span class="mobile-rank-movement">${movement}</span></td><td>${movement}</td><td>${p.match_points}</td><td>${p.gameweek_bonus}</td><td>${p.goalscorer_bonus}</td><td class="points">${p.total_points}</td></tr>`;
     }).join('');
   }catch(error){
     console.error('Kunde inte läsa poängställningen från Supabase:',error);

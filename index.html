@@ -137,6 +137,29 @@ body.menu-open{overflow:hidden}
 .final-table td:last-child{text-align:right;color:#71808a;font-size:10px}
 .final-rules{margin-top:18px}.final-rules h3{margin:0 0 9px}.final-rules ul{margin:0;padding-left:19px;color:#52635b;font-size:13px}
 @media(max-width:760px){.final-grid{grid-template-columns:1fr}}
+/* Live Premier League table and season-progress comparison */
+.live-table-card{margin:0 0 18px;border-top:3px solid var(--green)}
+.live-table-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:5px 0 12px}
+.live-table-wrap,.final-compare-wrap{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}
+.live-table{width:100%;border-collapse:collapse;min-width:560px;font-size:12px}
+.live-table th,.live-table td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.live-table th{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.live-table th:nth-child(2),.live-table td:nth-child(2){text-align:left}
+.live-team{display:flex;align-items:center;gap:8px;font-weight:750}
+.live-team img{width:21px;height:21px;object-fit:contain}
+.live-table tr:nth-child(-n+4) td:first-child{color:#249b68;font-weight:900}
+.live-table tr:nth-last-child(-n+3) td:first-child{color:#df7777;font-weight:900}
+.live-updated{font-size:11px;color:var(--muted)}
+.final-compare-note{font-size:12px;color:var(--muted);margin:0 0 14px}
+.final-player{overflow:hidden}
+.final-table{min-width:390px}
+.final-table th{font-size:9px;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.final-table td:nth-child(3),.final-table td:nth-child(4){text-align:center;font-variant-numeric:tabular-nums}
+.final-delta{font-size:10px;font-weight:800}
+.final-delta.up{color:#269b69}.final-delta.down{color:#d66e6e}.final-delta.same{color:var(--muted)}
+.final-player.is-me{border-color:var(--green);box-shadow:0 0 0 1px var(--green),var(--shadow)}
+.final-me-label{font-size:9px;color:var(--green);font-weight:900;letter-spacing:.07em;margin-left:6px}
+@media(max-width:600px){.live-table th,.live-table td{padding:7px 5px}.live-table-card{padding:13px}}
 
 
 .history-intro{border-top:3px solid var(--green)}.history-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0}.history-person{background:#f4f7f5;border:1px solid #e5ebe7;border-radius:12px;padding:11px;min-width:0}.history-person strong{display:block;font-size:12px}.history-person b{display:block;font-size:22px;color:#155c40;font-variant-numeric:tabular-nums}.history-person small{color:#71808a;font-size:10px}.history-match{border:1px solid var(--line);border-radius:14px;padding:14px;margin:11px 0}.history-match-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.history-score{font-size:22px;font-weight:950;letter-spacing:-.04em;white-space:nowrap}.history-points-wrap{overflow-x:auto}.history-points{width:100%;border-collapse:collapse;min-width:500px}.history-points th,.history-points td{padding:8px 9px;border-bottom:1px solid #edf0ef;text-align:left;font-size:12px}.history-points th{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#84918b}.history-points td:last-child{font-weight:900;color:#155c40}.history-mot{font-size:9px;color:#98721d;font-weight:950;letter-spacing:.08em}.rank-up{color:#55c98a;font-weight:900}.rank-down{color:#ef8585;font-weight:900}.rank-same{color:var(--muted);font-weight:800}@media(max-width:760px){.history-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.history-person:last-child{grid-column:1/-1}}
@@ -948,11 +971,18 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 </section>
 <section id="tab-final" class="hide">
 <div class="final-intro">
- <div class="final-status">● TÄVLINGEN AVGÖRS EFTER SÄSONGEN</div>
+ <div class="final-status">● SLUTTIPSEN LIGGER FAST – JÄMFÖRELSEN UPPDATERAS UNDER SÄSONGEN</div>
  <h2>Det Jävligt Stora Sluttabellstipset</h2>
- <p>Här ser du hur samtliga fem deltagare tror att Premier League-tabellen kommer att se ut när säsongen är färdigspelad.</p>
- <p><strong>Inga löpande uppdateringar görs under säsongen.</strong> Gissningarna ligger fast och tävlingen räknas av först när Premier League har spelat klart.</p>
+ <p>Följ Premier Leagues verkliga tabell och jämför den med allas förutsagda sluttabeller. Du kan se både ditt eget tips och hur rivalerna ligger till.</p>
+ <p><strong>Viktigt:</strong> Jämförelsen visar nuläget – den ändrar inte sluttipsen och ger inga löpande tävlingspoäng.</p>
 </div>
+<div class="card live-table-card">
+ <div class="bar"><div><h3 style="margin:0">Premier League just nu</h3><p class="muted" style="font-size:12px;margin:4px 0 0">Den aktuella ligatabellen från football-data.org.</p></div><span class="tag" id="liveTableMatchday">HÄMTAR TABELL</span></div>
+ <div class="live-table-meta"><span class="live-updated" id="liveTableUpdated">Hämtar senaste tabellen…</span><span class="live-updated" id="liveTableSeason"></span></div>
+ <div id="liveTableContent"><p class="muted">Hämtar Premier League-tabellen…</p></div>
+</div>
+<h3 style="margin:20px 0 6px">Så ligger alla deltagare till</h3>
+<p class="final-compare-note">”Nuvarande plats” visar lagets placering i ligan. ”Skillnad” visar hur många placeringar ditt sluttips ligger från lagets nuvarande position. Alla fem deltagares tips är synliga.</p>
 <div id="finalTables" class="final-grid"><div class="card">Hämtar deltagarnas sluttabeller…</div></div>
 <div class="card final-rules">
  <h3>Regler och poäng</h3>
@@ -1699,29 +1729,80 @@ async function loadLeaderboard(){
     tbody.innerHTML='<tr><td colspan="7">Kunde inte hämta poängställningen från databasen. Kontrollera databasbehörigheter och försök igen.</td></tr>';
   }
 }
+function normalizeFinalTeamName(value){
+ return String(value||'').toLowerCase().replace(/&/g,'and').replace(/\b(fc|afc|cf|sc)\b/g,'').replace(/[^a-z0-9]/g,'').trim();
+}
+function getLiveTeamForPrediction(teamName, liveRows){
+ const key=normalizeFinalTeamName(teamName);
+ const aliases={
+  manchesterunited:['manutd','manunited'],manchestercity:['mancity'],
+  brightonandhovealbion:['brightonhove','brighton'],
+  nottinghamforest:['nottingham'],westhamunited:['westham'],
+  tottenhamhotspur:['tottenham'],wolverhamptonwanderers:['wolves'],
+  leedsunited:['leeds'],newcastleunited:['newcastle'],
+  afcbournemouth:['bournemouth'],crystalpalace:['crystalpalace']
+ };
+ return liveRows.find(row=>{
+  const candidates=[normalizeFinalTeamName(row.team),normalizeFinalTeamName(row.shortName),normalizeFinalTeamName(row.tla)];
+  if(candidates.includes(key))return true;
+  const aliasList=aliases[key]||[];
+  return candidates.some(candidate=>aliasList.includes(candidate));
+ })||null;
+}
+function renderLivePremierLeagueTable(data){
+ const host=document.getElementById('liveTableContent');
+ if(!host)return;
+ const rows=data?.table||[];
+ if(!rows.length){host.innerHTML='<p class="muted">Premier League-tabellen kunde inte hämtas.</p>';return;}
+ const matchday=document.getElementById('liveTableMatchday');
+ if(matchday)matchday.textContent=data.matchday?`OMGÅNG ${data.matchday}`:'AKTUELL TABELL';
+ const season=document.getElementById('liveTableSeason');
+ if(season)season.textContent=data.season?`Säsong ${data.season}/${String(Number(data.season)+1).slice(-2)}`:'';
+ const updated=document.getElementById('liveTableUpdated');
+ if(updated)updated.textContent=data.updatedAt?`Hämtad ${new Date(data.updatedAt).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'})}`:'Uppdateringstid saknas';
+ host.innerHTML=`<div class="live-table-wrap"><table class="live-table"><thead><tr><th>#</th><th>Lag</th><th>SM</th><th>V</th><th>O</th><th>F</th><th>+/-</th><th>Poäng</th></tr></thead><tbody>${rows.map(team=>`<tr><td>${team.position}</td><td><span class="live-team">${team.crest?`<img src="${escapeHtml(team.crest)}" alt="" loading="lazy">`:''}<span>${escapeHtml(team.shortName||team.team)}</span></span></td><td>${team.played}</td><td>${team.won}</td><td>${team.drawn}</td><td>${team.lost}</td><td>${team.goalDifference>0?'+':''}${team.goalDifference}</td><td><strong>${team.points}</strong></td></tr>`).join('')}</tbody></table></div>`;
+}
 async function loadFinalTables(){
  const host=document.getElementById('finalTables');
  if(!host||!currentProfile)return;
  host.innerHTML='<div class="card">Hämtar deltagarnas sluttabeller…</div>';
+ const liveHost=document.getElementById('liveTableContent');
+ if(liveHost)liveHost.innerHTML='<p class="muted">Hämtar Premier League-tabellen…</p>';
  try{
-  const [predictionsResult,teamsResult,profilesResult]=await Promise.all([
+  const [predictionsResult,teamsResult,profilesResult,liveResult]=await Promise.all([
    supabaseClient.from('final_table_predictions').select('user_id,team_id,predicted_position'),
    supabaseClient.from('teams').select('id,name'),
-   supabaseClient.from('profiles').select('id,display_name').eq('is_competitor',true)
+   supabaseClient.from('profiles').select('id,display_name').eq('is_competitor',true),
+   supabaseClient.functions.invoke('premier-league-table',{method:'GET'})
   ]);
   const failed=[predictionsResult,teamsResult,profilesResult].find(r=>r.error);
   if(failed)throw failed.error;
+  const liveData=liveResult?.data||null;
+  const liveRows=liveData?.table||[];
+  if(liveResult?.error||!liveRows.length){
+   if(liveHost)liveHost.innerHTML='<p class="muted">Kunde inte hämta den aktuella ligatabellen. Dina sparade sluttips visas fortfarande nedan. Försök ladda om sidan senare.</p>';
+   console.error('Kunde inte hämta Premier League-tabellen:',liveResult?.error);
+  }else renderLivePremierLeagueTable(liveData);
   const teamNames=new Map((teamsResult.data||[]).map(t=>[t.id,t.name]));
   const participants=profilesResult.data||[];
   const predictions=predictionsResult.data||[];
   if(!participants.length||!predictions.length){host.innerHTML='<div class="card">Kunde inte hitta några registrerade sluttabellstips.</div>';return;}
   host.innerHTML=participants.map(person=>{
    const rows=predictions.filter(x=>x.user_id===person.id).sort((a,b)=>a.predicted_position-b.predicted_position);
-   const tableRows=rows.map(row=>`<tr><td>${row.predicted_position}</td><td>${escapeHtml(teamNames.get(row.team_id)||'Okänt lag')}</td><td>${row.predicted_position===1?'Mästare':row.predicted_position===20?'Sist':''}</td></tr>`).join('');
-   return `<article class="final-player"><h3>${escapeHtml(person.display_name||'Deltagare')}<span>${rows.length}/20 PLATSER</span></h3>${rows.length===20?`<table class="final-table"><tbody>${tableRows}</tbody></table>`:`<p class="tiny">Det finns ${rows.length} av 20 registrerade placeringar för den här deltagaren.</p>`}</article>`;
+   const isMe=person.id===currentProfile.id;
+   const tableRows=rows.map(row=>{
+    const name=teamNames.get(row.team_id)||'Okänt lag';
+    const current=getLiveTeamForPrediction(name,liveRows);
+    const delta=current?row.predicted_position-current.position:null;
+    const deltaText=delta===null?'–':delta===0?'Lika':`${delta>0?'+':''}${delta}`;
+    const deltaClass=delta===null?'same':delta===0?'same':delta>0?'up':'down';
+    const deltaTitle=delta===null?'Lagets nuvarande placering kunde inte matchas':delta===0?'Samma placering som i sluttipset':delta>0?`Sluttipset placerar laget ${delta} placering(ar) lägre än just nu`:`Sluttipset placerar laget ${Math.abs(delta)} placering(ar) högre än just nu`;
+    return `<tr><td>${row.predicted_position}</td><td>${escapeHtml(name)}</td><td>${current?current.position:'–'}</td><td><span class="final-delta ${deltaClass}" title="${deltaTitle}">${deltaText}</span></td></tr>`;
+   }).join('');
+   return `<article class="final-player ${isMe?'is-me':''}"><h3>${escapeHtml(person.display_name||'Deltagare')}${isMe?'<span class="final-me-label">DITT TIPS</span>':''}<span>${rows.length}/20 PLATSER</span></h3>${rows.length===20?`<div class="final-compare-wrap"><table class="final-table"><thead><tr><th>Tips</th><th>Lag</th><th>Nu</th><th>Skillnad</th></tr></thead><tbody>${tableRows}</tbody></table></div>`:`<p class="tiny">Det finns ${rows.length} av 20 registrerade placeringar för den här deltagaren.</p>`}</article>`;
   }).join('');
  }catch(error){
-  console.error('Kunde inte läsa sluttabellstips:',error);
+  console.error('Kunde inte läsa sluttabellerna:',error);
   host.innerHTML='<div class="card">Kunde inte hämta sluttabellerna. Kontrollera databasbehörigheter och försök igen.</div>';
  }
 }

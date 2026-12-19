@@ -938,6 +938,15 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
   .live-team img{width:17px;height:17px;flex:0 0 17px;}
 }
 
+
+/* Admin: independently collapsible sections, closed by default */
+.admin-accordion{display:block;min-width:0;margin-bottom:16px}
+.admin-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-size:16px;font-weight:800;line-height:1.35;padding:2px 0;user-select:none}
+.admin-accordion>summary::-webkit-details-marker{display:none}
+.admin-accordion>summary::after{content:"⌄";flex:0 0 auto;font-size:22px;line-height:1;color:var(--green);font-weight:800}
+.admin-accordion[open]>summary::after{content:"⌃"}
+.admin-accordion-body{padding-top:12px;min-width:0}
+.admin-accordion:focus-within>summary{outline:2px solid var(--green);outline-offset:4px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -2304,5 +2313,45 @@ async function saveTips(){
   catch(loadError){console.error('Tips sparade men kunde inte läsas tillbaka:',loadError);msg.textContent='Tipsen skickades till databasen, men kunde inte läsas tillbaka: '+loadError.message;}
   button.disabled=isLocked();updateTipValidation();
 }
+</script>
+
+<script>
+(function setupAdminAccordions(){
+  const titles = [
+    'Skicka pushnotis',
+    'Inlämningsstatus · GW ',
+    'Senaste inloggning',
+    'Skapa deltagarkonto',
+    'Administratörspanel',
+    'Registrera matchresultat',
+    'Importstatus'
+  ];
+  function build(){
+    const admin = document.getElementById('tab-admin');
+    if (!admin) return;
+    admin.querySelectorAll('h2').forEach(heading => {
+      const title = heading.textContent.trim();
+      const target = titles.find(item => title === item || title.startsWith(item));
+      if (!target || heading.dataset.accordionReady === 'true') return;
+      const card = heading.closest('.card');
+      if (!card || card.parentElement?.tagName === 'DETAILS') return;
+      heading.dataset.accordionReady = 'true';
+      const accordion = document.createElement('details');
+      accordion.className = (card.className ? card.className + ' ' : '') + 'admin-accordion';
+      if (card.getAttribute('style')) accordion.setAttribute('style', card.getAttribute('style'));
+      const summary = document.createElement('summary');
+      while (heading.firstChild) summary.appendChild(heading.firstChild);
+      const body = document.createElement('div');
+      body.className = 'admin-accordion-body';
+      heading.remove();
+      while (card.firstChild) body.appendChild(card.firstChild);
+      accordion.appendChild(summary);
+      accordion.appendChild(body);
+      card.replaceWith(accordion);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build, {once:true});
+  else build();
+})();
 </script>
 </body></html>

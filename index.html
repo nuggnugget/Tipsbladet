@@ -919,6 +919,25 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 .final-player-details .final-table th:nth-child(5),
 .final-player-details .final-table td:nth-child(5){width:19%;text-align:right}
 
+
+
+/* Mobil: visa även poängen i den aktuella Premier League-tabellen utan sidscroll */
+@media(max-width:520px){
+  .live-table-wrap{overflow-x:hidden;width:100%;}
+  .live-table{width:100%;min-width:0!important;table-layout:fixed;font-size:10px;}
+  .live-table th,.live-table td{padding:7px 2px;font-size:10px;}
+  .live-table th:nth-child(1),.live-table td:nth-child(1){width:8%;}
+  .live-table th:nth-child(2),.live-table td:nth-child(2){width:48%;}
+  .live-table th:nth-child(3),.live-table td:nth-child(3){width:11%;}
+  .live-table th:nth-child(4),.live-table td:nth-child(4){width:10%;}
+  .live-table th:nth-child(5),.live-table td:nth-child(5),
+  .live-table th:nth-child(6),.live-table td:nth-child(6),
+  .live-table th:nth-child(7),.live-table td:nth-child(7){display:none;}
+  .live-table th:nth-child(8),.live-table td:nth-child(8){width:23%;font-weight:850;}
+  .live-team{gap:4px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;}
+  .live-team img{width:17px;height:17px;flex:0 0 17px;}
+}
+
 </style>
 </head>
 <body>

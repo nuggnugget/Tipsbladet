@@ -1170,6 +1170,10 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 </style>
 <style>
 
+/* Diskreta medaljer vid topp tre i den aktuella ställningen. */
+.leaderboard-medal{display:inline-block;margin-right:5px;font-size:1.05em;line-height:1;vertical-align:-1px;white-space:nowrap}
+@media(max-width:760px){.leaderboard-medal{font-size:1em;margin-right:3px}}
+
 /* Kompakt mobil ställning: deltagaren överst, poängen i fyra lättlästa fält. */
 @media(max-width:760px){
  #tab-table .card{min-width:0;overflow:hidden}
@@ -2388,7 +2392,8 @@ async function loadLeaderboard(){
       const personId=[...totals.entries()].find(([,v])=>v.name===p.name)?.[0];
       let movement='–';
       if(latestCompleteWeek&&personId){const before=priorRank.get(personId),now=i+1,diff=before-now;movement=diff>0?`<span class="rank-up">↑ ${diff}</span>`:diff<0?`<span class="rank-down">↓ ${Math.abs(diff)}</span>`:'<span class="rank-same">—</span>';}
-      return `<tr><td><span class="rank">${i+1}</span></td><td><strong>${escapeHtml(p.name)}</strong><span class="mobile-rank-movement">${movement}</span></td><td>${movement}</td><td>${p.match_points}</td><td>${p.gameweek_bonus}</td><td>${p.goalscorer_bonus}</td><td class="points">${p.total_points}</td></tr>`;
+      const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+      return `<tr><td><span class="rank">${i+1}</span></td><td><strong>${medal?`<span class="leaderboard-medal" role="img" aria-label="${i+1===1?'Guldmedalj':i+1===2?'Silvermedalj':'Bronsmedalj'}">${medal}</span>`:''}${escapeHtml(p.name)}</strong><span class="mobile-rank-movement">${movement}</span></td><td>${movement}</td><td>${p.match_points}</td><td>${p.gameweek_bonus}</td><td>${p.goalscorer_bonus}</td><td class="points">${p.total_points}</td></tr>`;
     }).join('');
   }catch(error){
     console.error('Kunde inte läsa poängställningen från Supabase:',error);

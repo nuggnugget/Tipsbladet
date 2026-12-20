@@ -1181,14 +1181,22 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 }
 @media(min-width:761px){#tab-table .mobile-rank-movement{display:none}}
 
+
+/* Installera Tipsbladet som app */
+.install-app-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:15px 18px;border:1px solid #426b59;border-radius:16px;background:linear-gradient(110deg,#172b32,#173d31);color:#f4fff8;box-shadow:0 8px 22px #10182018}
+.install-app-copy{min-width:0}.install-app-title{font-weight:950;font-size:15px;letter-spacing:-.02em}.install-app-help{font-size:12px;color:#c0d7ca;margin-top:3px}
+.install-app-button{flex:0 0 auto;background:#d9f36a;color:#14251d;padding:11px 15px;border-radius:12px;font-size:12px;font-weight:950}
+.install-app-button:hover{background:#e6fa91;transform:translateY(-1px)}
+.install-app-guide{display:none;margin-top:10px;padding:12px 14px;border:1px solid #597467;border-radius:12px;background:#10231e;color:#eaf5ee;font-size:13px}
+.install-app-guide.open{display:block}
+@media(max-width:520px){.install-app-card{align-items:flex-start;flex-direction:column}.install-app-button{width:100%}}
+
 </style>
 
 <meta name="description" content="Tipsbladet – din privata Premier League-tävling.">
 <meta name="theme-color" content="#101820">
-<link rel="manifest" href="manifest.webmanifest?v=2">
-<link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tipsbladet">
@@ -1220,6 +1228,12 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 </section>
 <section id="appView" class="hide">
 <div class="bar"><div><h1 id="welcome">Hej!</h1><div class="muted" style="font-size:13px">Kommande omgång · dina tips är privata fram till första avspark.</div></div><span class="tag">LIVE FRÅN DATABASEN</span></div>
+<div class="install-app-card" id="installAppCard">
+ <div class="install-app-copy"><div class="install-app-title">📲 Installera Tipsbladet som app</div><div class="install-app-help">Få Tipsbladet direkt på hemskärmen – precis som en vanlig app.</div></div>
+ <button type="button" class="install-app-button" id="installAppButton" onclick="installTipsbladet()">Installera appen</button>
+</div>
+<div class="install-app-guide" id="installAppGuide" role="status" aria-live="polite"></div>
+
 
 <div class="menu-backdrop" id="menuBackdrop" onclick="closeMainMenu()"></div>
 <aside class="side-menu" id="sideMenu" aria-label="Huvudmeny" aria-hidden="true">
@@ -1250,7 +1264,7 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 
 </div>
 <div class="home-feature-grid">
-<div class="card home-feature-card home-newspaper-card" id="latestNewspaperCard"><div class="bar"><div><h2>Senaste numret av Tipsbladet</h2><div class="muted" style="font-size:12px">Nummer 15 · 16 december 2026</div></div><span class="tag">SENASTE NUMRET</span></div><div class="archive-feature"><a class="archive-cover" href="../tidningen/nummer-15.pdf" target="_blank" rel="noopener" aria-label="Läs Tipsbladet nummer 15"><img src="../tidningen/omslag/nummer-15.jpg" alt="Omslaget till Tipsbladet nummer 15"></a><div class="archive-copy"><h3 style="color:white;margin:0 0 8px">David tar hem omgången – har han något större på gång?</h3><p style="color:#d8e0e2;font-size:13px">Pontus, Glenn och Erik summerar omgång 15. David vinner omgången med 20 poäng och kliver upp som tvåa i tävlingen.</p><a class="archive-read" style="background:#fff;color:#17232b" href="../tidningen/nummer-15.pdf" target="_blank" rel="noopener">Läs nummer 15 (PDF) ↗</a><button class="secondary" style="margin-left:7px" onclick="showTab('newspaper',document.querySelector('[data-tab=newspaper]'))">Till tidningsarkivet</button></div></div></div>
+<div class="card home-feature-card home-newspaper-card" id="latestNewspaperCard"><div class="bar"><div><h2>Senaste numret av Tipsbladet</h2><div class="muted" style="font-size:12px">Nummer 15 · 16 december 2026</div></div><span class="tag">SENASTE NUMRET</span></div><div class="archive-feature"><a class="archive-cover" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener" aria-label="Läs Tipsbladet nummer 15"><img src="tidningen/omslag/nummer-15.jpg" alt="Omslaget till Tipsbladet nummer 15"></a><div class="archive-copy"><h3 style="color:white;margin:0 0 8px">David tar hem omgången – har han något större på gång?</h3><p style="color:#d8e0e2;font-size:13px">Pontus, Glenn och Erik summerar omgång 15. David vinner omgången med 20 poäng och kliver upp som tvåa i tävlingen.</p><a class="archive-read" style="background:#fff;color:#17232b" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener">Läs nummer 15 (PDF) ↗</a><button class="secondary" style="margin-left:7px" onclick="showTab('newspaper',document.querySelector('[data-tab=newspaper]'))">Till tidningsarkivet</button></div></div></div>
 <div class="card home-feature-card home-next-card"><div class="bar next-round-head"><div><h2>Nästa omgång</h2><div class="muted" style="font-size:12px"><span id="nextGameweekLabel">Kommande omgång · avsparkstider från databasen</span></div></div><div class="next-round-tools"><span class="tag" id="gwLockBadge">ÖPPEN</span></div></div><div id="homeFixtures"></div><div class="home-shortcut-links">
 <button type="button" class="secondary home-tips-link" onclick="showTab('tips',document.querySelector('[data-tab=tips]'))">Gå till tippningen</button>
 <button type="button" class="secondary home-table-link" onclick="showTab('table',document.querySelector('[data-tab=table]'))">Gå till ställningen</button>
@@ -1329,23 +1343,23 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 </div>
 </section>
 <section id="tab-newspaper" class="hide"><div class="card"><div class="bar"><div><h2>Tipsbladet · tidningsarkiv</h2><p class="muted" style="font-size:13px;margin:0">Alla publicerade nummer samlade. Välj en utgåva för att öppna PDF:en.</p></div><span class="tag">16 UTGÅVOR</span></div>
-<div class="archive-feature"><a class="archive-cover" href="../tidningen/nummer-15.pdf" target="_blank" rel="noopener" aria-label="Läs nummer 15"><img src="../tidningen/omslag/nummer-15.jpg" alt="Omslag nummer 15"></a><div class="archive-copy"><div class="tag" style="background:#ffffff20;color:white">SENASTE UTGÅVAN · 16 DECEMBER 2026</div><h3 style="color:white;margin:10px 0 6px">Nummer 15 – David slår till</h3><p style="color:#d8e0e2;font-size:13px">20 poäng, två exakta resultat och en omgångsseger. Läs hela numret direkt som PDF.</p><a class="archive-read" style="background:#fff;color:#17232b" href="../tidningen/nummer-15.pdf" target="_blank" rel="noopener">Läs senaste numret ↗</a></div></div>
+<div class="archive-feature"><a class="archive-cover" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener" aria-label="Läs nummer 15"><img src="tidningen/omslag/nummer-15.jpg" alt="Omslag nummer 15"></a><div class="archive-copy"><div class="tag" style="background:#ffffff20;color:white">SENASTE UTGÅVAN · 16 DECEMBER 2026</div><h3 style="color:white;margin:10px 0 6px">Nummer 15 – David slår till</h3><p style="color:#d8e0e2;font-size:13px">20 poäng, två exakta resultat och en omgångsseger. Läs hela numret direkt som PDF.</p><a class="archive-read" style="background:#fff;color:#17232b" href="tidningen/nummer-15.pdf" target="_blank" rel="noopener">Läs senaste numret ↗</a></div></div>
 <h3 style="margin-top:24px">Tidigare nummer</h3><div class="archive-grid">
-<article class="archive-item"><a href="../tidningen/nummer-14.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-14.jpg" alt="Omslag Tipsbladet nummer 14" loading="lazy"></a><strong>Tipsbladet · nummer 14</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-14.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-13.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-13.jpg" alt="Omslag Tipsbladet nummer 13" loading="lazy"></a><strong>Tipsbladet · nummer 13</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-13.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-12.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-12.jpg" alt="Omslag Tipsbladet nummer 12" loading="lazy"></a><strong>Tipsbladet · nummer 12</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-12.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-11.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-11.jpg" alt="Omslag Tipsbladet nummer 11" loading="lazy"></a><strong>Tipsbladet · nummer 11</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-11.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-10.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-10.jpg" alt="Omslag Tipsbladet nummer 10" loading="lazy"></a><strong>Tipsbladet · nummer 10</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-10.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-9.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-9.jpg" alt="Omslag Tipsbladet nummer 9" loading="lazy"></a><strong>Tipsbladet · nummer 9</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-9.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-8.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-8.jpg" alt="Omslag Tipsbladet nummer 8" loading="lazy"></a><strong>Tipsbladet · nummer 8</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-8.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-7.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-7.jpg" alt="Omslag Tipsbladet nummer 7" loading="lazy"></a><strong>Tipsbladet · nummer 7</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-7.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-6.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-6.jpg" alt="Omslag Tipsbladet nummer 6" loading="lazy"></a><strong>Tipsbladet · nummer 6</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-6.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-5.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-5.jpg" alt="Omslag Tipsbladet nummer 5" loading="lazy"></a><strong>Tipsbladet · nummer 5</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-5.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-4.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-4.jpg" alt="Omslag Tipsbladet nummer 4" loading="lazy"></a><strong>Tipsbladet · nummer 4</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-4.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-3.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-3.jpg" alt="Omslag Tipsbladet nummer 3" loading="lazy"></a><strong>Tipsbladet · nummer 3</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-3.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-2.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-2.jpg" alt="Omslag Tipsbladet nummer 2" loading="lazy"></a><strong>Tipsbladet · nummer 2</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-2.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/nummer-1.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/nummer-1.jpg" alt="Omslag Tipsbladet nummer 1" loading="lazy"></a><strong>Tipsbladet · nummer 1</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="../tidningen/nummer-1.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
-<article class="archive-item"><a href="../tidningen/special.pdf" target="_blank" rel="noopener"><img src="../tidningen/omslag/special.jpg" alt="Omslag Tipsbladet Special" loading="lazy"></a><strong>Tipsbladet Special</strong><p class="tiny">Landslagsuppehållet</p><a href="../tidningen/special.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-14.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-14.jpg" alt="Omslag Tipsbladet nummer 14" loading="lazy"></a><strong>Tipsbladet · nummer 14</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-14.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-13.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-13.jpg" alt="Omslag Tipsbladet nummer 13" loading="lazy"></a><strong>Tipsbladet · nummer 13</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-13.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-12.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-12.jpg" alt="Omslag Tipsbladet nummer 12" loading="lazy"></a><strong>Tipsbladet · nummer 12</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-12.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-11.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-11.jpg" alt="Omslag Tipsbladet nummer 11" loading="lazy"></a><strong>Tipsbladet · nummer 11</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-11.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-10.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-10.jpg" alt="Omslag Tipsbladet nummer 10" loading="lazy"></a><strong>Tipsbladet · nummer 10</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-10.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-9.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-9.jpg" alt="Omslag Tipsbladet nummer 9" loading="lazy"></a><strong>Tipsbladet · nummer 9</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-9.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-8.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-8.jpg" alt="Omslag Tipsbladet nummer 8" loading="lazy"></a><strong>Tipsbladet · nummer 8</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-8.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-7.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-7.jpg" alt="Omslag Tipsbladet nummer 7" loading="lazy"></a><strong>Tipsbladet · nummer 7</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-7.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-6.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-6.jpg" alt="Omslag Tipsbladet nummer 6" loading="lazy"></a><strong>Tipsbladet · nummer 6</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-6.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-5.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-5.jpg" alt="Omslag Tipsbladet nummer 5" loading="lazy"></a><strong>Tipsbladet · nummer 5</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-5.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-4.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-4.jpg" alt="Omslag Tipsbladet nummer 4" loading="lazy"></a><strong>Tipsbladet · nummer 4</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-4.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-3.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-3.jpg" alt="Omslag Tipsbladet nummer 3" loading="lazy"></a><strong>Tipsbladet · nummer 3</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-3.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-2.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-2.jpg" alt="Omslag Tipsbladet nummer 2" loading="lazy"></a><strong>Tipsbladet · nummer 2</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-2.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/nummer-1.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/nummer-1.jpg" alt="Omslag Tipsbladet nummer 1" loading="lazy"></a><strong>Tipsbladet · nummer 1</strong><p class="tiny">Premier League-tipset · 2026/27</p><a href="tidningen/nummer-1.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
+<article class="archive-item"><a href="tidningen/special.pdf" target="_blank" rel="noopener"><img src="tidningen/omslag/special.jpg" alt="Omslag Tipsbladet Special" loading="lazy"></a><strong>Tipsbladet Special</strong><p class="tiny">Landslagsuppehållet</p><a href="tidningen/special.pdf" target="_blank" rel="noopener">Läs PDF ↗</a></article>
 </div></div></section>
 <div id="gameweekFeedbackOverlay" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="gameweekFeedbackTitle"><div class="feedback-survey-panel"><div class="feedback-survey-kicker">TIPSBLADET · DIN ÅSIKT RÄKNAS</div><h2 class="feedback-survey-title" id="gameweekFeedbackTitle">Hur tycker du att Tipsbladet fungerar?</h2><p class="feedback-survey-copy" id="gameweekFeedbackIntro">Innan du skickar in nästa omgångs tips vill vi gärna få ett snabbt omdöme om den avslutade omgången.</p><div id="gameweekFeedbackForm"><div style="font-weight:800;text-align:center">Ge Tipsbladet ett betyg</div><div class="feedback-rating-control"><input class="feedback-rating-range" id="gameweekFeedbackRange" type="range" min="0" max="10" step="1" value="5" aria-label="Dra reglaget för att välja mellan noll och fem stjärnor i halva steg" oninput="setGameweekFeedbackRating(Number(this.value)/2)"><div class="feedback-rating-scale"><span>0 stjärnor</span><span>2,5</span><span>5 stjärnor</span></div></div><div class="feedback-rating-caption" id="gameweekFeedbackRatingCaption">Dra reglaget för att välja betyg</div><label class="field" for="gameweekFeedbackText">Vad tycker du? (minst tre ord)</label><textarea id="gameweekFeedbackText" class="feedback-textarea feedback-survey-text" maxlength="2000" placeholder="Berätta gärna vad du gillar eller vad vi kan förbättra…"></textarea><p id="gameweekFeedbackMsg" class="tiny" role="status" aria-live="polite"></p><div class="feedback-survey-actions"><button type="button" class="secondary" onclick="closeGameweekFeedback()">Senare</button><button type="button" class="primary" id="submitGameweekFeedbackButton" onclick="submitGameweekFeedback()">Skicka feedback</button></div></div><div id="gameweekFeedbackSuccess" class="feedback-survey-success hide" role="status"><strong>Tack för din feedback!</strong><p style="margin:6px 0 12px">Ditt svar är registrerat. Nu kan du fortsätta och spara dina tips.</p><button type="button" class="primary" onclick="closeGameweekFeedback()">Fortsätt till tipsen</button></div></div></div>
 <button type="button" id="adminFeedbackTestButton" class="admin-feedback-test-button hide" onclick="openGameweekFeedbackTest()">★ Testa feedbackenkäten</button>
@@ -1784,7 +1798,7 @@ function tipsUrl(path){return new URL(path, window.location.origin + '/Tipsblade
 function tipsBase64UrlToBytes(value){const padding='='.repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 async function getTipsPushRegistration(){
  if(!tipsPushSupported()) throw new Error('Den här webbläsaren stöder inte pushnotiser.');
- if(!tipsPushRegistration) tipsPushRegistration=await navigator.serviceWorker.register('/Tipsbladet/sw.js',{scope:'/Tipsbladet/'});
+ if(!tipsPushRegistration) tipsPushRegistration=await navigator.serviceWorker.register('/Tipsbladet/pwa/sw.js',{scope:'/Tipsbladet/pwa/'});
  return tipsPushRegistration;
 }
 async function saveTipsPushPreference(enabled,promptStatus){
@@ -2760,9 +2774,50 @@ async function saveTips(){
 // Registrera PWA-service workern även när pushnotiser inte har aktiverats.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/Tipsbladet/sw.js', { scope: '/Tipsbladet/' })
+    navigator.serviceWorker.register('/Tipsbladet/pwa/sw.js', { scope: '/Tipsbladet/pwa/' })
       .catch(error => console.warn('Tipsbladet kunde inte registrera appstödet:', error));
   }, { once: true });
 }
+</script>
+
+<script>
+// Installationshjälp för Tipsbladets PWA. Ingen påverkan på inloggning eller tävlingsdata.
+let tipsbladetInstallPrompt = null;
+function tipsbladetIsInstalled(){
+ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function tipsbladetHideInstall(){
+ const card=document.getElementById('installAppCard');
+ const guide=document.getElementById('installAppGuide');
+ if(card) card.style.display='none';
+ if(guide) guide.classList.remove('open');
+}
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ tipsbladetInstallPrompt=event;
+});
+window.addEventListener('appinstalled',()=>{tipsbladetInstallPrompt=null;tipsbladetHideInstall();});
+function installTipsbladet(){
+ if(tipsbladetIsInstalled()){tipsbladetHideInstall();return;}
+ const guide=document.getElementById('installAppGuide');
+ if(!guide)return;
+ if(tipsbladetInstallPrompt){
+  tipsbladetInstallPrompt.prompt();
+  tipsbladetInstallPrompt.userChoice.then(()=>{tipsbladetInstallPrompt=null;}).catch(()=>{tipsbladetInstallPrompt=null;});
+  return;
+ }
+ const ua=navigator.userAgent||'';
+ const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isAndroid=/Android/i.test(ua);
+ if(isIOS){
+  guide.innerHTML='<strong>Så installerar du på iPhone/iPad:</strong><br>1. Tryck på Dela-knappen i Safari.<br>2. Välj ”Lägg till på hemskärmen”.<br>3. Bekräfta med ”Lägg till”.';
+ }else if(isAndroid){
+  guide.innerHTML='<strong>Så installerar du:</strong><br>Öppna webbläsarens meny (⋮) och välj ”Installera app” eller ”Lägg till på startskärmen”. Om valet saknas, prova Chrome eller Brave och öppna Tipsbladets vanliga länk där.';
+ }else{
+  guide.innerHTML='<strong>Så installerar du:</strong><br>Leta efter installationssymbolen i webbläsarens adressfält eller öppna webbläsarens meny och välj ”Installera Tipsbladet”.';
+ }
+ guide.classList.add('open');
+}
+document.addEventListener('DOMContentLoaded',()=>{if(tipsbladetIsInstalled())tipsbladetHideInstall();});
 </script>
 </body></html>

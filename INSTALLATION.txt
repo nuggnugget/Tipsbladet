@@ -1,0 +1,26 @@
+TIPSBLADET – PWA PÅ DEN GAMLA LÄNKEN
+
+Målet:
+Den befintliga adressen https://nuggnugget.github.io/Tipsbladet/?v=20261217 ska bli installerbar som app.
+Den separata /pwa/-adressen lämnas kvar och påverkas inte.
+
+GÖR SÅ HÄR I GITHUB:
+1. Öppna repositoryt Tipsbladet och gå till mappen pwa.
+2. Öppna filen pwa/index.html. Kopiera INTE över den här filen.
+3. Gå tillbaka till repositoryts rot (där den nuvarande index.html ligger).
+4. Ladda upp SAMTLIGA filer i detta paket direkt i roten:
+   index.html, manifest.webmanifest, sw.js, alla icon-*.png,
+   apple-touch-icon.png och favicon.ico.
+5. GitHub kommer fråga om index.html redan finns. Välj att ersätta den befintliga index.html.
+6. Commit changes.
+
+VIKTIGT:
+- Ladda upp filerna i ROTEN, inte i pwa-mappen.
+- Radera inte pwa-mappen.
+- Rör inte tidningen/, README eller andra filer.
+- Paketets index.html bygger på den fungerande PWA-versionen med rätt tidningsbilder.
+- Efter publicering ska både gamla länken och /pwa/-länken finnas kvar. Gamla länken blir installationsadressen.
+
+TEST:
+Öppna https://nuggnugget.github.io/Tipsbladet/?v=20261220
+Ladda om sidan. Kontrollera att appen fungerar och att installationsalternativet visar Tipsbladets sköld.

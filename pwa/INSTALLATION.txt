@@ -1,0 +1,23 @@
+TIPSBLADET PWA – SEPARAT INSTALLATION
+
+VIKTIGT: Denna version ska ligga i en egen mapp och får INTE ersätta webbplatsens befintliga index.html.
+
+1. Öppna GitHub-repot nuggnugget/Tipsbladet.
+2. Skapa en mapp med namnet pwa i repots rot.
+3. Ladda upp ALLA filer i detta paket direkt inuti mappen pwa (inte i repots rot).
+4. Kontrollera att sökvägarna blir /Tipsbladet/pwa/index.html, /Tipsbladet/pwa/sw.js, /Tipsbladet/pwa/manifest.webmanifest samt ikonfilerna i samma mapp.
+5. Låt den befintliga /Tipsbladet/index.html vara helt orörd.
+
+Efter publicering:
+Vanlig webbplats: https://nuggnugget.github.io/Tipsbladet/
+Separat PWA-test: https://nuggnugget.github.io/Tipsbladet/pwa/
+
+PWA:ns manifest och service worker är avgränsade till /Tipsbladet/pwa/ och ska inte styra eller cacha den vanliga webbplatsen. Båda versionerna använder samma Supabase-projekt och tävlingsdata.
+
+Installera efter att PWA-testet har verifierats:
+- Android/Chrome: öppna PWA-adressen och välj Installera app.
+- iPhone/iPad: öppna i Safari, tryck Dela och välj Lägg till på hemskärmen.
+- Windows/Chrome eller Edge: välj Installera i adressfältet eller webbläsarmenyn.
+- macOS: använd webbläsarens funktion för att lägga till/installera webbappen.
+
+Offline-läget är begränsat till cachelagrad appstart. Inloggning, Supabase-data och tävlingsfunktioner kräver internet. Pushnotiser kräver även fungerande serverkonfiguration och användarens tillstånd.

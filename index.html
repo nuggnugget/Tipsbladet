@@ -454,6 +454,16 @@ html[data-theme="light"] .admin-review-button{background:#eaf2ed;color:#17583e;b
 .public-tips-modal-body .reveal-table .motgw-row td,
 .public-tips-modal-body .reveal-table .motgw-row td:first-child{background:#243b31!important;color:#f4f7f5!important}
 .public-tips-modal-body .reveal-table .reveal-scorers{color:#aabbb4!important}
+/* Utfallstips: färgkodning med bibehållen kontrast i den mörka sammanställningen */
+.public-tips-modal-body .reveal-pill.outcome-home{background:#245b48!important;color:#e0f6e9!important;border-color:#43866b!important}
+.public-tips-modal-body .reveal-pill.outcome-draw{background:#66501f!important;color:#fff0c5!important;border-color:#a8873c!important}
+.public-tips-modal-body .reveal-pill.outcome-away{background:#29466d!important;color:#dfebff!important;border-color:#527baf!important}
+.public-tips-legend{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:0 0 12px;padding:9px 11px;background:#192832;border:1px solid #344650;border-radius:10px;color:#c7d2d5;font-size:11px}
+.public-tips-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.public-tips-legend-swatch{width:11px;height:11px;border-radius:4px;display:inline-block;border:1px solid transparent}
+.public-tips-legend-swatch.home{background:#245b48;border-color:#43866b}
+.public-tips-legend-swatch.draw{background:#66501f;border-color:#a8873c}
+.public-tips-legend-swatch.away{background:#29466d;border-color:#527baf}
 .public-tips-modal-panel{width:min(1200px,100%)} .public-tips-modal-body{min-width:0;overflow:auto} .public-tips-modal-body .reveal-table-wrap{max-height:70vh;overflow:auto} .public-tips-modal-body .reveal-table{min-width:700px;width:100%;font-size:12px} .public-tips-modal-body .reveal-table th,.public-tips-modal-body .reveal-table td{padding:9px 10px} .stat-public-tips.public-tips-ready{cursor:pointer;transition:border-color .18s,transform .18s} .stat-public-tips.public-tips-ready:hover{border-color:#e8c66c!important;transform:translateY(-2px)} .stat-public-tips.public-tips-ready:focus-visible{outline:3px solid #e8c66c;outline-offset:3px} .motgw-modal{position:fixed;inset:0;z-index:3000;background:rgba(3,9,13,.82);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
 .motgw-modal.hide{display:none!important}
 .motgw-modal-panel{width:min(900px,100%);max-height:min(90vh,900px);overflow-y:auto;background:#15222c;color:#edf3f4;border:1px solid #3b4d57;border-radius:22px;box-shadow:0 28px 90px #0009;padding:22px}
@@ -1117,6 +1127,11 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
     border-radius:7px!important;
     display:inline-block!important;
   }
+  #publicTipsModal .public-tips-legend{
+    gap:6px 10px!important;padding:7px 8px!important;margin-bottom:8px!important;font-size:9px!important;
+  }
+  #publicTipsModal .public-tips-legend-item{gap:4px!important}
+  #publicTipsModal .public-tips-legend-swatch{width:9px;height:9px}
   #publicTipsModal .reveal-scorers{
     font-size:8px!important;
     line-height:1.15!important;
@@ -2593,11 +2608,13 @@ function renderPublicTips(){
       const profile=competitorProfiles.find(p=>p.display_name===name);
       const tip=allRoundPredictions.find(p=>p.match_id===m.db_match_id && p.user_id===profile?.id);
       const score=tip?`${tip.predicted_home}–${tip.predicted_away}`:'0–0';
-      return `<td><span class="reveal-pill">${escapeHtml(score)}</span>${scorer&&tip?.goalscorer_pick?`<div class="reveal-scorers">${escapeHtml(tip.goalscorer_pick)}</div>`:''}</td>`;
+      const homeGoals=Number(tip?.predicted_home??0),awayGoals=Number(tip?.predicted_away??0);
+      const outcomeClass=homeGoals>awayGoals?'outcome-home':homeGoals===awayGoals?'outcome-draw':'outcome-away';
+      return `<td><span class="reveal-pill ${outcomeClass}">${escapeHtml(score)}</span>${scorer&&tip?.goalscorer_pick?`<div class="reveal-scorers">${escapeHtml(tip.goalscorer_pick)}</div>`:''}</td>`;
     }).join('');
     return `<tr class="${scorer?'motgw-row':''}"><td>${scorer?'★ ':''}${escapeHtml(m.home)} – ${escapeHtml(m.away)}${scorer?'<div class="reveal-scorers">Match of the GW · målskyttstips under resultatet</div>':''}</td>${cells}</tr>`;
   }).join('');
-  body.innerHTML=`<div class="reveal-table-wrap"><table class="reveal-table">${head}<tbody>${rows}</tbody></table></div>`;
+  body.innerHTML=`<div class="public-tips-legend" aria-label="Färgförklaring"><span class="public-tips-legend-item"><i class="public-tips-legend-swatch home"></i> Hemmavinst</span><span class="public-tips-legend-item"><i class="public-tips-legend-swatch draw"></i> Oavgjort</span><span class="public-tips-legend-item"><i class="public-tips-legend-swatch away"></i> Bortavinst</span></div><div class="reveal-table-wrap"><table class="reveal-table">${head}<tbody>${rows}</tbody></table></div>`;
   if(card){
    card.classList.add('public-tips-ready');
    card.setAttribute('role','button');

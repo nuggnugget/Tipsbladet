@@ -1,6 +1,6 @@
 /* Tipsbladet PWA service worker – pushnotiser och försiktig offline-cache. */
 'use strict';
-const CACHE_NAME = 'tipsbladet-pwa-shell-v1';
+const CACHE_NAME = 'tipsbladet-pwa-shell-v2';
 const APP_ROOT = '/Tipsbladet/pwa/';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

@@ -1535,9 +1535,15 @@ let tipsActivityLastSentAt=0;
 let tipsActivityLastInteractionAt=Date.now();
 let tipsActivitySending=false;
 let tipsActivityClientId=null;
+function getTipsActivityAccessMode(){
+ const standalone=window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone===true;
+ return standalone?'pwa':'browser';
+}
 function getTipsActivityClientId(){
  if(tipsActivityClientId)return tipsActivityClientId;
- const key='tipsbladet-activity-client-id';
+ // Separata klientnycklar gör att app och webbläsare får egna sessioner även på samma enhet.
+ const mode=getTipsActivityAccessMode();
+ const key='tipsbladet-activity-client-id-'+mode;
  try{
   let value=localStorage.getItem(key);
   if(!value){value=crypto.randomUUID();localStorage.setItem(key,value);}
@@ -1555,7 +1561,7 @@ async function sendTipsActivityHeartbeat(){
  if(Date.now()-tipsActivityLastSentAt<30000)return;
  tipsActivitySending=true;
  try{
-  const {error}=await supabaseClient.rpc('track_my_activity_session',{p_client_id:getTipsActivityClientId()});
+  const {error}=await supabaseClient.rpc('track_my_activity_session',{p_client_id:getTipsActivityClientId(),p_access_mode:getTipsActivityAccessMode()});
   if(error)throw error;
   tipsActivityLastSentAt=Date.now();
  }catch(error){console.warn('Kunde inte uppdatera aktivitetssession:',error.message||error);}
@@ -1624,7 +1630,7 @@ async function loadLoginActivity(){
    const recentLogins=Array.isArray(person.recent_logins)?person.recent_logins:[];
    const recentSessions=Array.isArray(activity.recent_sessions)?activity.recent_sessions:[];
    const loginHistory=recentLogins.length?recentLogins.map(stamp=>`<div class="tiny" style="padding:3px 0">${escapeHtml(formatLoginTimestamp(stamp))}</div>`).join(''):'<div class="tiny">Ingen inloggningshistorik ännu.</div>';
-   const sessionHistory=recentSessions.length?recentSessions.map(session=>`<div class="tiny" style="padding:3px 0">${escapeHtml(formatLoginTimestamp(session.started_at))} · ${escapeHtml(formatActivityDuration(session.duration_seconds))}${session.is_active?' · Pågår':''}</div>`).join(''):'<div class="tiny">Inga aktivitetssessioner ännu.</div>';
+   const sessionHistory=recentSessions.length?recentSessions.map(session=>{const mode=session.access_mode==='pwa'?'Installerad app':session.access_mode==='browser'?'Webbplats':'Äldre session';return `<div class="tiny" style="padding:3px 0">${escapeHtml(formatLoginTimestamp(session.started_at))} · ${escapeHtml(formatActivityDuration(session.duration_seconds))} · ${mode}${session.is_active?' · Pågår':''}</div>`;}).join(''):'<div class="tiny">Inga aktivitetssessioner ännu.</div>';
    const id=escapeHtml(person.user_id||'');
    const rawName=person.display_name||person.username||'Deltagare';
    const name=escapeHtml(rawName);
@@ -1635,6 +1641,7 @@ async function loadLoginActivity(){
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>${name}</strong><span class="tiny" style="margin-left:auto">Senaste inloggning: ${escapeHtml(formatLoginTimestamp(person.last_login_at))}</span></div>
     <div class="tiny" style="margin:7px 0 3px"><b>Inloggningar</b> · Totalt: <b>${totalLogins}</b> · 7 dagar: <b>${Number(person.logins_7d)||0}</b> · 30 dagar: <b>${Number(person.logins_30d)||0}</b></div>
     <div class="tiny" style="margin:3px 0"><b>Aktivitetssessioner</b> · Totalt: <b>${totalSessions}</b> · 7 dagar: <b>${Number(activity.sessions_7d)||0}</b> · 30 dagar: <b>${Number(activity.sessions_30d)||0}</b></div>
+    <div class="tiny" style="margin:3px 0">Öppnat via: Webbplats <b>${Number(activity.browser_sessions)||0}</b> · Installerad app <b>${Number(activity.pwa_sessions)||0}</b>${Number(activity.unknown_sessions)?` · Äldre/okända <b>${Number(activity.unknown_sessions)}</b>`:''}</div>
     <div class="tiny" style="margin:3px 0">Total aktiv tid: <b>${escapeHtml(formatActivityDuration(activity.total_active_seconds))}</b> · Snitt/session: <b>${escapeHtml(formatActivityDuration(activity.average_session_seconds))}</b></div>
     <div class="tiny" style="margin:3px 0 8px">Senaste aktivitet: ${escapeHtml(formatLoginTimestamp(activity.latest_activity))}</div>
     <div style="display:flex;gap:14px;flex-wrap:wrap"><details><summary class="tiny" style="cursor:pointer">Senaste inloggningarna</summary><div style="padding:6px 0 0">${loginHistory}</div></details><details><summary class="tiny" style="cursor:pointer">Senaste aktivitetssessionerna</summary><div style="padding:6px 0 0">${sessionHistory}</div></details></div>

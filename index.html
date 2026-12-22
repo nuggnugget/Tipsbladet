@@ -1875,16 +1875,27 @@ async function loadTipData(){
     .filter(x=>x.week.number<roundNumber&&x.matches.length===10)
     .filter(x=>x.matches.every(m=>m.home_score!==null&&m.home_score!==undefined&&m.away_score!==null&&m.away_score!==undefined&&Date.parse(m.kickoff_at)<now))
     .sort((a,b)=>b.week.number-a.week.number)[0];
-  // Engångskrav: endast tävlingsdeltagare (inte admin) inför GW17 ska lämna feedback på GW16.
-  feedbackRequiredGameweekId=(roundNumber===17 && currentProfile?.role!=='admin' && currentProfile?.is_competitor===true && previousWithResults?.week.number===16)?previousWithResults.week.id:null;
+  // Engångskrav inför GW17: tävlingsdeltagarna samt det särskilda testkontot
+  // ska lämna feedback på GW16. Administratören är undantagen.
+  const isFeedbackTestAccount = currentProfile?.username === 'testkonto' && currentProfile?.is_competitor === false;
+  const isFeedbackRequiredAccount = currentProfile?.role !== 'admin' &&
+    (currentProfile?.is_competitor === true || isFeedbackTestAccount);
+  feedbackRequiredGameweekId=(roundNumber===17 && isFeedbackRequiredAccount && previousWithResults?.week.number===16)?previousWithResults.week.id:null;
   feedbackRequiredGameweekNumber=feedbackRequiredGameweekId?16:null;
   gameweekFeedbackSubmitted=false;
   gameweekFeedbackRating=null;
   if(feedbackRequiredGameweekId){
-    const {data:myFeedback,error:myFeedbackError}=await supabaseClient.from('gameweek_feedback').select('id,rating,feedback_text').eq('gameweek_id',feedbackRequiredGameweekId).eq('user_id',currentProfile.id).maybeSingle();
-    if(myFeedbackError)throw myFeedbackError;
-    gameweekFeedbackSubmitted=!!myFeedback;
-    if(myFeedback)gameweekFeedbackRating=Number(myFeedback.rating);
+    if(isFeedbackTestAccount){
+      const {data:testFeedback,error:testFeedbackError}=await supabaseClient.from('gameweek_feedback_test_submissions').select('id,rating').eq('gameweek_id',feedbackRequiredGameweekId).eq('user_id',currentProfile.id).maybeSingle();
+      if(testFeedbackError)throw testFeedbackError;
+      gameweekFeedbackSubmitted=!!testFeedback;
+      if(testFeedback)gameweekFeedbackRating=Number(testFeedback.rating);
+    } else {
+      const {data:myFeedback,error:myFeedbackError}=await supabaseClient.from('gameweek_feedback').select('id,rating,feedback_text').eq('gameweek_id',feedbackRequiredGameweekId).eq('user_id',currentProfile.id).maybeSingle();
+      if(myFeedbackError)throw myFeedbackError;
+      gameweekFeedbackSubmitted=!!myFeedback;
+      if(myFeedback)gameweekFeedbackRating=Number(myFeedback.rating);
+    }
   }
   resetGameweekFeedbackModal();
   roundMatches=selected.matches.map(m=>({
@@ -2209,18 +2220,27 @@ async function submitGameweekFeedback(){
  if(gameweekFeedbackRating===null){msg.textContent='Välj ett betyg mellan 0 och 5 stjärnor.';return;}
  if(wordCount<3){msg.textContent='Skriv minst tre ord så att vi förstår vad du tycker.';input?.focus();return;}
  if(!currentProfile?.id){msg.textContent='Du behöver vara inloggad.';return;}
+ const isFeedbackTestAccount = currentProfile?.username === 'testkonto' && currentProfile?.is_competitor === false;
  if(gameweekFeedbackTestMode&&!(currentProfile.role==='admin'||currentProfile.is_competitor===false)){msg.textContent='Testläget är endast tillgängligt för administratören och testkonton.';return;}
  if(!gameweekFeedbackTestMode&&!feedbackRequiredGameweekId){msg.textContent='Det finns ingen avslutad omgång att lämna feedback på just nu.';return;}
  button.disabled=true;msg.textContent='Registrerar din feedback…';
  try{
   let error=null;
-  if(gameweekFeedbackTestMode){const result=await supabaseClient.rpc('submit_gameweek_feedback_test',{p_rating:gameweekFeedbackRating,p_feedback_text:feedbackText});error=result.error;}
-  else{const result=await supabaseClient.from('gameweek_feedback').insert({gameweek_id:feedbackRequiredGameweekId,user_id:currentProfile.id,rating:gameweekFeedbackRating,feedback_text:feedbackText});error=result.error;}
+  if(gameweekFeedbackTestMode){
+   const result=await supabaseClient.rpc('submit_gameweek_feedback_test',{p_rating:gameweekFeedbackRating,p_feedback_text:feedbackText});
+   error=result.error;
+  } else if(isFeedbackTestAccount && feedbackRequiredGameweekId){
+   const result=await supabaseClient.rpc('submit_gameweek_feedback_test',{p_rating:gameweekFeedbackRating,p_feedback_text:feedbackText,p_gameweek_id:feedbackRequiredGameweekId});
+   error=result.error;
+  } else {
+   const result=await supabaseClient.from('gameweek_feedback').insert({gameweek_id:feedbackRequiredGameweekId,user_id:currentProfile.id,rating:gameweekFeedbackRating,feedback_text:feedbackText});
+   error=result.error;
+  }
   if(error)throw error;
   if(!gameweekFeedbackTestMode)gameweekFeedbackSubmitted=true;
   document.getElementById('gameweekFeedbackForm').classList.add('hide');
   document.getElementById('gameweekFeedbackSuccess').classList.remove('hide');
-  if(gameweekFeedbackTestMode){document.querySelector('#gameweekFeedbackSuccess strong').textContent='Testfeedbacken är registrerad!';document.querySelector('#gameweekFeedbackSuccess p').textContent='Testsvaret har skickats till admin-inkorgen. Ingen riktig omgång eller deltagarspärr har påverkats.';}
+  if(gameweekFeedbackTestMode || isFeedbackTestAccount){document.querySelector('#gameweekFeedbackSuccess strong').textContent='Testfeedbacken är registrerad!';document.querySelector('#gameweekFeedbackSuccess p').textContent='Testsvaret har skickats till admin-inkorgen. Testkontots GW17-spärr är nu upplåst. Ingen tävlingspoäng påverkas.';}
   const saveMsg=document.getElementById('saveMsg');if(saveMsg)saveMsg.textContent='Feedbacken är registrerad. Du kan nu spara dina tips.';
  }catch(error){
   console.error('Kunde inte registrera omgångsfeedback:',error);

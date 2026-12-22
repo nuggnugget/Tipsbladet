@@ -1875,8 +1875,9 @@ async function loadTipData(){
     .filter(x=>x.week.number<roundNumber&&x.matches.length===10)
     .filter(x=>x.matches.every(m=>m.home_score!==null&&m.home_score!==undefined&&m.away_score!==null&&m.away_score!==undefined&&Date.parse(m.kickoff_at)<now))
     .sort((a,b)=>b.week.number-a.week.number)[0];
-  feedbackRequiredGameweekId=(currentProfile?.role==='admin'||currentProfile?.is_competitor===false)?(previousWithResults?.week.id||null):null;
-  feedbackRequiredGameweekNumber=feedbackRequiredGameweekId?previousWithResults.week.number:null;
+  // Engångskrav: endast tävlingsdeltagare (inte admin) inför GW17 ska lämna feedback på GW16.
+  feedbackRequiredGameweekId=(roundNumber===17 && currentProfile?.role!=='admin' && currentProfile?.is_competitor===true && previousWithResults?.week.number===16)?previousWithResults.week.id:null;
+  feedbackRequiredGameweekNumber=feedbackRequiredGameweekId?16:null;
   gameweekFeedbackSubmitted=false;
   gameweekFeedbackRating=null;
   if(feedbackRequiredGameweekId){

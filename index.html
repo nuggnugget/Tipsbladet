@@ -2800,20 +2800,15 @@ async function loadGameweekComments(){
   commentsDisplayGameweekId=null;commentsDisplayGameweekNumber=null;
   if(!gameweekId||!currentProfile)return;
   try{
-    // Keep the last completed round's comments visible until somebody submits
-    // tips for the new round. Once the new round starts, its comments take over.
-    let submissions=0;
-    if(!isLocked()){
-      const {data,error}=await supabaseClient.rpc('get_gameweek_submission_count',{p_gameweek_id:gameweekId});
-      if(error)throw error;
-      submissions=Number(data)||0;
-    }
-    const useCurrentRound=isLocked()||submissions>0||!previousCompletedGameweekId;
-    commentsDisplayGameweekId=useCurrentRound?gameweekId:previousCompletedGameweekId;
-    commentsDisplayGameweekNumber=useCurrentRound?roundNumber:previousCompletedGameweekNumber;
+    // Visa endast kommentarer för den omgång som appen för närvarande har valt.
+    // När admin sparar sista matchresultatet väljer appens ordinarie GW-kontroll
+    // nästa omgång (inom högst 30 sekunder), och då försvinner föregående
+    // omgångs kommentarer automatiskt från den aktiva kommentarsvyn.
+    commentsDisplayGameweekId=gameweekId;
+    commentsDisplayGameweekNumber=roundNumber;
     const [displayResult,ownResult]=await Promise.all([
       supabaseClient.from('gameweek_comments').select('id,user_id,comment,updated_at,profiles(display_name)')
-        .eq('gameweek_id',commentsDisplayGameweekId).order('updated_at',{ascending:true}),
+        .eq('gameweek_id',gameweekId).order('updated_at',{ascending:true}),
       supabaseClient.from('gameweek_comments').select('id,user_id,comment,updated_at')
         .eq('gameweek_id',gameweekId).eq('user_id',currentProfile.id).maybeSingle()
     ]);

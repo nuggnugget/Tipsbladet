@@ -2082,7 +2082,7 @@ async function login(){
   if(error){msg.textContent='Supabase säger: '+error.message+' (kod: '+(error.code || error.status || 'okänd')+')';button.disabled=false;return;}
   const {data:profileData,error:profileError}=await supabaseClient.from('profiles').select('id,username,display_name,role,is_competitor').eq('id',data.user.id).single();
   if(profileError || !profileData){await supabaseClient.auth.signOut();msg.textContent='Kontot saknar en korrekt Tipsbladet-profil. Kontakta administratören.';button.disabled=false;return;}
-  currentProfile=profileData;currentUser=profileData.display_name;document.getElementById('adminFeedbackTestButton')?.classList.toggle('hide',profileData.role!=='admin');await recordMyLogin();startTipsActivityTracking();Object.keys(tipState).forEach(k=>delete tipState[k]);
+  currentProfile=profileData;currentUser=profileData.display_name;document.getElementById('adminFeedbackTestButton')?.classList.toggle('hide',!(profileData.role==='admin'||profileData.is_competitor===false));await recordMyLogin();startTipsActivityTracking();Object.keys(tipState).forEach(k=>delete tipState[k]);
   document.getElementById('loginView').classList.add('hide');document.getElementById('appView').classList.remove('hide');
   document.getElementById('welcome').textContent='Hej, '+currentUser+'!';
   document.getElementById('userLabel').textContent=currentUser;
@@ -2104,7 +2104,7 @@ async function restoreExistingSession(){
       if(msg) msg.textContent='Din sparade session hittades, men profilen kunde inte hämtas. Försök logga in igen.';
       return;
     }
-    currentProfile=profileData;currentUser=profileData.display_name;document.getElementById('adminFeedbackTestButton')?.classList.toggle('hide',profileData.role!=='admin');
+    currentProfile=profileData;currentUser=profileData.display_name;document.getElementById('adminFeedbackTestButton')?.classList.toggle('hide',!(profileData.role==='admin'||profileData.is_competitor===false));
     // Registrera en första känd tid för redan sparade sessioner utan att skriva över
     // en tidigare riktig inloggning vid varje sidladdning.
     try{
@@ -2172,7 +2172,7 @@ function updateGameweekFeedbackStars(){
  if(caption)caption.textContent=gameweekFeedbackRating===null?'Dra reglaget för att välja betyg':`${String(gameweekFeedbackRating).replace('.',',')} av 5 stjärnor`;
 }
 function openGameweekFeedbackTest(){
- if(currentProfile?.role!=='admin')return;
+ if(!(currentProfile?.role==='admin'||currentProfile?.is_competitor===false))return;
  gameweekFeedbackTestMode=true;gameweekFeedbackRating=null;
  const overlay=document.getElementById('gameweekFeedbackOverlay');if(!overlay)return;
  document.getElementById('gameweekFeedbackTitle').textContent='Test av Tipsbladets feedbackenkät';
@@ -2209,7 +2209,7 @@ async function submitGameweekFeedback(){
  if(gameweekFeedbackRating===null){msg.textContent='Välj ett betyg mellan 0 och 5 stjärnor.';return;}
  if(wordCount<3){msg.textContent='Skriv minst tre ord så att vi förstår vad du tycker.';input?.focus();return;}
  if(!currentProfile?.id){msg.textContent='Du behöver vara inloggad.';return;}
- if(gameweekFeedbackTestMode&&currentProfile.role!=='admin'){msg.textContent='Testläget är endast tillgängligt för administratören.';return;}
+ if(gameweekFeedbackTestMode&&!(currentProfile.role==='admin'||currentProfile.is_competitor===false)){msg.textContent='Testläget är endast tillgängligt för administratören och testkonton.';return;}
  if(!gameweekFeedbackTestMode&&!feedbackRequiredGameweekId){msg.textContent='Det finns ingen avslutad omgång att lämna feedback på just nu.';return;}
  button.disabled=true;msg.textContent='Registrerar din feedback…';
  try{
@@ -2929,7 +2929,8 @@ async function saveTips(){
     'Skapa deltagarkonto',
     'Administratörspanel',
     'Registrera matchresultat',
-    'Importstatus'
+    'Importstatus',
+    'Exportera underlag till Tipsbladet'
   ];
   function build(){
     const admin = document.getElementById('tab-admin');

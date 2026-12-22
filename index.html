@@ -1907,7 +1907,7 @@ async function loadTipData(){
   firstKickoffAt=Math.min(...selected.matches.map(m=>Date.parse(m.kickoff_at)));
   roundLocked=Date.now()>=firstKickoffAt;
   await loadGameweekComments();
-  document.getElementById('statGameweek').textContent=roundNumber;
+  {const el=document.getElementById('statGameweek');if(el)el.textContent=roundNumber;}
   renderMatchOfGwCard();
   updateGameweekCountdown();
   const ids=selected.matches.map(m=>m.id), mot=selected.matches.find(m=>m.match_of_gw);
@@ -1942,13 +1942,13 @@ async function loadTipData(){
       competitorProfiles.every(profile=>selected.matches.every(match=>predictionKeys.has(`${profile.id}:${match.id}`)));
     roundReleased=allCompetitorsPresent && allMatchTipsPresent;
   }
-  document.getElementById('statGameweek').textContent=roundNumber;
+  {const el=document.getElementById('statGameweek');if(el)el.textContent=roundNumber;}
   await loadSubmissionStatus();
-  document.getElementById('nextGameweekLabel').textContent=`GW ${roundNumber} · samtliga avsparkstider visas i svensk tid`;
-  document.getElementById('tipsGameweekLabel').textContent=`GW ${roundNumber}`;
-  document.getElementById('tipsMatchCount').textContent=`${roundMatches.length} MATCHER`;
-  document.querySelector('#tab-tips h2').innerHTML=`Lämna dina tips · GW ${roundNumber}`;
-  document.querySelector('#tab-home .stats .stat:first-child strong').textContent=roundNumber;
+  {const el=document.getElementById('nextGameweekLabel');if(el)el.textContent=`GW ${roundNumber} · samtliga avsparkstider visas i svensk tid`;}
+  {const el=document.getElementById('tipsGameweekLabel');if(el)el.textContent=`GW ${roundNumber}`;}
+  {const el=document.getElementById('tipsMatchCount');if(el)el.textContent=`${roundMatches.length} MATCHER`;}
+  {const el=document.querySelector('#tab-tips h2');if(el)el.innerHTML=`Lämna dina tips · GW ${roundNumber}`;}
+  {const el=document.querySelector('#tab-home .stats .stat:first-child strong');if(el)el.textContent=roundNumber;}
   
   const adminWeek=document.getElementById('adminGameweekSelect');adminWeek.innerHTML=`<option>GW ${roundNumber}</option>`;
 }
@@ -2619,10 +2619,10 @@ function renderPublicTips(){
   const card=document.getElementById('publicTipsCard');
   if(card){card.classList.remove('public-tips-ready');card.removeAttribute('role');card.removeAttribute('tabindex');card.removeAttribute('aria-label');card.removeAttribute('onclick');card.removeAttribute('onkeydown');}
   const badge=document.getElementById('gwLockBadge');
-  badge.textContent=locked?'LÅST':'ÖPPEN';
+  if(badge)badge.textContent=locked?'LÅST':'ÖPPEN';
   const firstKickoffIso=firstKickoffAt?new Date(firstKickoffAt).toISOString():new Date().toISOString();
   const firstKickoffDisplay=fmtKickoff(firstKickoffIso);
-  document.getElementById('firstKickoffAdmin').textContent=firstKickoffDisplay.date+' kl. '+firstKickoffDisplay.time+' (svensk tid)';
+  {const el=document.getElementById('firstKickoffAdmin');if(el)el.textContent=firstKickoffDisplay.date+' kl. '+firstKickoffDisplay.time+' (svensk tid)';}
   const deadline=document.getElementById('adminDeadline');if(deadline)deadline.value=stockholmDateTimeInput(firstKickoffIso);
   const adminSchedule=document.getElementById('adminFixtureSchedule');if(adminSchedule)adminSchedule.innerHTML=chronologicalFixtures().map(({match:m})=>{const k=fmtKickoff(m.kickoff_utc);return `<div class="admin-fixture-row"><span>${escapeHtml(m.home)} – ${escapeHtml(m.away)}${m.match_of_gw?' <b>★ Match of the GW</b>':''}</span><strong>${k.date} · ${k.time}</strong></div>`}).join('');
   if(!locked){status.textContent='TIPSEN ÄR DOLDA';sub.textContent='Dina tips sparas privat i databasen · låses '+fmtSwedish(firstKickoffIso)+' svensk tid';body.innerHTML='<div class="lock-message">Varje deltagare kan bara se sina egna gissningar. Hela sammanställningen öppnas automatiskt efter första avspark. Saknade matchtips blir 0–0 och saknat målskyttstips lämnas tomt.</div>';return;}
@@ -2833,13 +2833,13 @@ function renderGameweekComments(){
   const meta=document.getElementById('gameweekCommentsMeta');
   const tag=document.getElementById('gameweekCommentsTag');
   if(!card||!list)return;
-  meta.textContent=`GW ${commentsDisplayGameweekNumber||roundNumber||'–'}`;
+  if(meta)meta.textContent=`GW ${commentsDisplayGameweekNumber||roundNumber||'–'}`;
   if(!isLocked()&&commentsDisplayGameweekId===gameweekId){
-    tag.textContent='INVÄNTAR DEADLINE';
+    if(tag)tag.textContent='INVÄNTAR DEADLINE';
     list.innerHTML='<p class="muted">Kommentarerna för den nya omgången blir synliga när första matchen startar.</p>';
     return;
   }
-  tag.textContent='PUBLICERADE';
+  if(tag)tag.textContent='PUBLICERADE';
   if(gameweekCommentLoadError){list.innerHTML='<p class="muted">Kommentarerna kunde inte hämtas. Databasfunktionen behöver aktiveras.</p>';return;}
   if(!gameweekComments.length){list.innerHTML='<p class="muted">Inga kommentarer har publicerats för den här omgången ännu.</p>';return;}
   list.innerHTML=gameweekComments.map(c=>{
@@ -2899,7 +2899,7 @@ function render(){
   const motMatch=roundMatches.find(m=>m.match_of_gw);
   const motName=motMatch?.match||'Match of the GW';
   renderMatchOfGwCard();
-  document.getElementById('scorerMatch').textContent=motName+' · Målskyttstips gäller endast denna match.';
+  {const el=document.getElementById('scorerMatch');if(el)el.textContent=motName+' · Målskyttstips gäller endast denna match.';}
   const scorerSelect=document.getElementById('scorerPick');
   const savedMot=motMatch?predictionsByMatch.get(motMatch.db_match_id):null;
   scorerSelect.innerHTML='<option value="">Välj målskytt från listan</option>';
@@ -2909,7 +2909,7 @@ function render(){
   const savedCount=predictionsByMatch.size;
   saveButton.textContent=locked?'Omgången är låst':(savedCount?'Spara ändringar':'Spara mina tips');
   updateTipValidation();
-  document.getElementById('saveMsg').textContent=locked?'Första matchen har startat. Det går inte längre att ändra tips.':(savedCount===roundMatches.length?'Dina tips är sparade i databasen. Du kan ändra dem fram till första avspark.':(savedCount?`${savedCount} av ${roundMatches.length} tips hämtade från databasen.`:'Fyll i samtliga resultat innan du sparar.'));
+  {const el=document.getElementById('saveMsg');if(el)el.textContent=locked?'Första matchen har startat. Det går inte längre att ändra tips.':(savedCount===roundMatches.length?'Dina tips är sparade i databasen. Du kan ändra dem fram till första avspark.':(savedCount?`${savedCount} av ${roundMatches.length} tips hämtade från databasen.`:'Fyll i samtliga resultat innan du sparar.'));}
   renderPublicTips();
   renderGameweekComments();
   renderGameweekCommentEditor();

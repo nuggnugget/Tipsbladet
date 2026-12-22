@@ -1400,6 +1400,7 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 <section id="tab-admin" class="hide">
 <div class="card" style="margin-bottom:16px;border-top:3px solid #263b47"><h2>Skicka pushnotis</h2><p class="muted" style="font-size:13px">Skicka ett eget meddelande till alla deltagare eller välj en eller flera mottagare. Endast deltagare som aktiverat notifieringar får pushnotisen.</p><label class="field" for="adminPushTitle">Rubrik</label><input id="adminPushTitle" maxlength="80" placeholder="Exempel: Dags att tippa!" autocomplete="off"><label class="field" for="adminPushBody">Meddelande</label><textarea id="adminPushBody" maxlength="240" rows="3" placeholder="Skriv ditt meddelande här…"></textarea><label class="field" for="adminPushRecipients">Mottagare</label><select id="adminPushRecipients" multiple size="5" style="width:100%;min-height:110px"><option value="__all__">Alla deltagare</option></select><p class="tiny">Håll Ctrl (Windows) eller ⌘ (Mac) för att välja flera. På mobil: tryck på mottagarna.</p><button type="button" class="primary" id="adminPushSendButton" onclick="sendAdminPushNotification()">Skicka pushnotis</button><button type="button" class="secondary" style="margin-left:8px" onclick="loadPushRecipients()">Uppdatera mottagare</button><p id="adminPushSendMsg" class="tiny" role="status" aria-live="polite"></p></div>
 <div class="card" style="margin-bottom:16px"><div class="bar"><div><h2>Inlämningsstatus · GW <span id="adminSubmissionGameweek">–</span></h2><p class="muted" style="font-size:13px;margin:4px 0 0">Endast synligt för administratören. Deltagarna ser enbart totalsiffran, exempelvis 2 av 5.</p></div><button type="button" class="secondary" onclick="loadSubmissionStatus()">Uppdatera</button></div><div id="adminSubmissionPeople" class="admin-fixture-list"><p class="tiny">Laddar deltagarnas status…</p></div></div>
+<div class="card" style="margin-bottom:16px;border-top:3px solid #176b4b" id="tipsbladetExportCard"><div class="bar"><div><h2>Exportera underlag till Tipsbladet</h2><p class="muted" style="font-size:13px;margin:4px 0 0">Hämta omgångens matcher, tips, registrerade poäng, målskyttar och kommentarer till en Excel-arbetsbok.</p></div><span class="pill">ENDAST ADMIN</span></div><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label class="field" for="tipsbladetExportGameweek" style="min-width:190px;flex:1;margin:0">Välj omgång<select id="tipsbladetExportGameweek" style="width:100%;margin-top:6px"><option value="">Hämtar omgångar…</option></select></label><button type="button" class="primary" id="tipsbladetExportButton" onclick="exportTipsbladetWorkbook()">Ladda ner Excel-underlag</button></div><p id="tipsbladetExportStatus" class="tiny" role="status" aria-live="polite" style="margin:10px 0 0">Välj en omgång och exportera underlaget när resultaten är registrerade.</p></div>
 <div id="adminReviewTipsModal" class="motgw-modal hide" role="dialog" aria-modal="true" aria-labelledby="adminReviewTipsTitle" onclick="if(event.target===this)closeAdminReviewTips()">
  <div class="motgw-modal-panel admin-review-modal-panel">
   <div class="motgw-modal-head">
@@ -1417,6 +1418,7 @@ body:not(:has(#appView:not(.hide))) .top .app-nav-control{display:none!important
 </section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 function applyTheme(theme){
  const selected=theme==='light'?'light':'dark';
@@ -2527,7 +2529,7 @@ function renderHistory(){
 function toggleMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');const open=!menu.classList.contains('open');menu.classList.toggle('open',open);backdrop.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);menu.setAttribute('aria-hidden',String(!open));trigger.setAttribute('aria-expanded',String(open));}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMainMenu();});
 function closeMainMenu(){const menu=document.getElementById('sideMenu');const backdrop=document.getElementById('menuBackdrop');const trigger=document.getElementById('hamburgerTrigger');if(!menu)return;menu.classList.remove('open');backdrop.classList.remove('open');document.body.classList.remove('menu-open');menu.setAttribute('aria-hidden','true');trigger?.setAttribute('aria-expanded','false');}
-function getLastVisitedTab(){const allowed=['home','tips','table','final','history','newspaper','admin'];try{const key='tipsbladet-last-tab-'+String(currentProfile?.id||currentUser||'default');const saved=localStorage.getItem(key);return allowed.includes(saved)&&(saved!=='admin'||currentProfile?.role==='admin')?saved:'home';}catch(e){return 'home';}}function showTab(name,btn){const allowed=['home','tips','table','final','history','newspaper','admin'];if(!allowed.includes(name)||(name==='admin'&&currentProfile?.role!=='admin'))name='home';try{localStorage.setItem('tipsbladet-last-tab-'+String(currentProfile?.id||currentUser||'default'),name);}catch(e){}['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Hem',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Hem';if(name==='admin'&&currentProfile?.role==='admin'){loadAdminResults();loadSubmissionStatus();loadLoginActivity();}if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
+function getLastVisitedTab(){const allowed=['home','tips','table','final','history','newspaper','admin'];try{const key='tipsbladet-last-tab-'+String(currentProfile?.id||currentUser||'default');const saved=localStorage.getItem(key);return allowed.includes(saved)&&(saved!=='admin'||currentProfile?.role==='admin')?saved:'home';}catch(e){return 'home';}}function showTab(name,btn){const allowed=['home','tips','table','final','history','newspaper','admin'];if(!allowed.includes(name)||(name==='admin'&&currentProfile?.role!=='admin'))name='home';try{localStorage.setItem('tipsbladet-last-tab-'+String(currentProfile?.id||currentUser||'default'),name);}catch(e){}['home','tips','table','final','history','newspaper','admin'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide',x!==name));document.querySelectorAll('.side-menu-link').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===name));const labels={home:'Hem',tips:'Lämna tips',table:'Ställning',final:'Sluttabellen',history:'Historik',newspaper:'Tidningen',admin:'Adminvy'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[name]||'Hem';if(name==='admin'&&currentProfile?.role==='admin'){loadAdminResults();loadSubmissionStatus();loadLoginActivity();loadTipsbladetExportOptions();}if(name==='final')loadFinalTables();if(name==='history')loadHistory();}
 let adminMatchesCache=[];
 let adminScorerOptionsByMatch=new Map();
 let adminGoalEventsByMatch=new Map();
@@ -2979,6 +2981,157 @@ function tipsbladetHideInstall(){
  if(card) card.style.display='none';
  if(guide) guide.classList.remove('open');
 }
+// Tipsbladet: administratörsexport till Excel. Hämtar källdata och sparade poäng direkt från Supabase.
+let tipsbladetExportWeeksLoaded=false;
+async function loadTipsbladetExportOptions(){
+ const select=document.getElementById('tipsbladetExportGameweek');
+ const status=document.getElementById('tipsbladetExportStatus');
+ if(!select||currentProfile?.role!=='admin')return;
+ select.innerHTML='<option value="">Hämtar omgångar…</option>';
+ try{
+  const {data,error}=await supabaseClient.from('gameweeks').select('id,number').order('number',{ascending:true});
+  if(error)throw error;
+  if(!data?.length){select.innerHTML='<option value="">Inga omgångar hittades</option>';return;}
+  select.innerHTML=data.map(w=>`<option value="${escapeHtml(w.id)}">Omgång ${Number(w.number)}</option>`).join('');
+  const preferred=data.find(w=>w.id===gameweekId)||data[data.length-1];
+  select.value=preferred.id;
+  tipsbladetExportWeeksLoaded=true;
+  if(status)status.textContent=`${data.length} omgångar tillgängliga. Välj den omgång du vill använda.`;
+ }catch(error){
+  console.error('Kunde inte läsa omgångar för Tipsbladet-export:',error);
+  select.innerHTML='<option value="">Kunde inte hämta omgångar</option>';
+  if(status)status.textContent='Kunde inte hämta omgångarna: '+(error.message||error);
+ }
+}
+function tipsbladetExcelDate(value){
+ if(!value)return '';
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?'':d.toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'});
+}
+function tipsbladetOutcome(home,away){
+ if(home==null||away==null)return '';
+ return home>away?'1':home<away?'2':'X';
+}
+function tipsbladetAddSheet(workbook,name,rows){
+ const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Information:'Inga registrerade uppgifter'}]);
+ ws['!cols']=rows.length?Object.keys(rows[0]).map(k=>({wch:Math.min(34,Math.max(12,k.length+3))})): [{wch:34}];
+ XLSX.utils.book_append_sheet(workbook,ws,name);
+}
+async function exportTipsbladetWorkbook(){
+ const button=document.getElementById('tipsbladetExportButton');
+ const status=document.getElementById('tipsbladetExportStatus');
+ const gameweekSelect=document.getElementById('tipsbladetExportGameweek');
+ if(currentProfile?.role!=='admin'){if(status)status.textContent='Exporten är endast tillgänglig för administratören.';return;}
+ if(typeof XLSX==='undefined'){if(status)status.textContent='Excel-biblioteket kunde inte laddas. Kontrollera internetanslutningen och försök igen.';return;}
+ const selectedGameweekId=gameweekSelect?.value;
+ if(!selectedGameweekId){if(status)status.textContent='Välj en omgång först.';return;}
+ const originalText=button?.textContent;
+ if(button){button.disabled=true;button.textContent='Hämtar underlag…';}
+ if(status)status.textContent='Hämtar matcher, tips och registrerade poäng från databasen…';
+ try{
+  const [weekResult,matchResult,teamResult,peopleResult]=await Promise.all([
+   supabaseClient.from('gameweeks').select('id,number,season_id').eq('id',selectedGameweekId).single(),
+   supabaseClient.from('matches').select('id,gameweek_id,kickoff_at,home_team_id,away_team_id,home_score,away_score,match_of_gw').eq('gameweek_id',selectedGameweekId).order('kickoff_at',{ascending:true}),
+   supabaseClient.from('teams').select('id,name'),
+   supabaseClient.from('profiles').select('id,display_name,username,is_competitor').eq('is_competitor',true).order('display_name',{ascending:true})
+  ]);
+  const firstError=[weekResult,matchResult,teamResult,peopleResult].find(x=>x.error);
+  if(firstError)throw firstError.error;
+  const week=weekResult.data, matches=matchResult.data||[], teams=teamResult.data||[], people=peopleResult.data||[];
+  if(!matches.length)throw new Error('Det finns inga matcher registrerade för den valda omgången.');
+  if(!people.length)throw new Error('Kunde inte hitta några tävlingsdeltagare.');
+  const matchIds=matches.map(m=>m.id);
+  const [predictionResult,matchPointResult,weekPointResult,goalResult,commentResult]=await Promise.all([
+   supabaseClient.from('predictions').select('match_id,user_id,predicted_home,predicted_away,goalscorer_pick,manual_goalscorer_pick').in('match_id',matchIds),
+   supabaseClient.from('match_points').select('match_id,user_id,score_points,goalscorer_points').in('match_id',matchIds),
+   supabaseClient.from('gameweek_results').select('gameweek_id,user_id,points,is_winner,bonus_points').eq('gameweek_id',selectedGameweekId),
+   supabaseClient.from('match_goal_events').select('match_id,team_id,scorer_name,is_own_goal').in('match_id',matchIds),
+   supabaseClient.from('gameweek_comments').select('user_id,comment,updated_at').eq('gameweek_id',selectedGameweekId)
+  ]);
+  const secondError=[predictionResult,matchPointResult,weekPointResult,goalResult,commentResult].find(x=>x.error);
+  if(secondError)throw secondError.error;
+  const predictions=predictionResult.data||[], matchPoints=matchPointResult.data||[], weekPoints=weekPointResult.data||[], goals=goalResult.data||[], comments=commentResult.data||[];
+  const teamNames=new Map(teams.map(t=>[t.id,t.name]));
+  const peopleById=new Map(people.map(p=>[p.id,p.display_name||p.username||'Deltagare']));
+  const predictionMap=new Map(predictions.map(p=>[p.match_id+'|'+p.user_id,p]));
+  const pointMap=new Map(matchPoints.map(p=>[p.match_id+'|'+p.user_id,p]));
+  const bonusMap=new Map(weekPoints.map(p=>[p.user_id,p]));
+  const goalsByMatch=new Map();
+  goals.forEach(g=>{const list=goalsByMatch.get(g.match_id)||[];list.push(g);goalsByMatch.set(g.match_id,list);});
+  const commentsByUser=new Map(comments.map(c=>[c.user_id,c]));
+  const matchRows=matches.map(m=>({
+   Omgång:Number(week.number),Avspark_Sverige:tipsbladetExcelDate(m.kickoff_at),
+   Hemmalag:teamNames.get(m.home_team_id)||'Okänt lag',Bortalag:teamNames.get(m.away_team_id)||'Okänt lag',
+   Match_of_the_GW:m.match_of_gw?'Ja':'Nej',Hemmamål:m.home_score??'',Bortamål:m.away_score??'',
+   Resultat:m.home_score==null||m.away_score==null?'':`${m.home_score}–${m.away_score}`,
+   Faktiska_målskyttar:(goalsByMatch.get(m.id)||[]).map(g=>(g.is_own_goal?'Självmål: ':'')+g.scorer_name).join(', ')
+  }));
+  const tipRows=[];
+  matches.forEach(m=>people.forEach(person=>{
+   const key=m.id+'|'+person.id,pred=predictionMap.get(key),pts=pointMap.get(key);
+   const actualOutcome=tipsbladetOutcome(m.home_score,m.away_score);
+   const predictedOutcome=pred?tipsbladetOutcome(pred.predicted_home,pred.predicted_away):'';
+   const actualScorers=(goalsByMatch.get(m.id)||[]).map(g=>g.scorer_name).join(', ');
+   tipRows.push({
+    Omgång:Number(week.number),Deltagare:peopleById.get(person.id),Hemmalag:teamNames.get(m.home_team_id)||'',Bortalag:teamNames.get(m.away_team_id)||'',
+    Match_of_the_GW:m.match_of_gw?'Ja':'Nej',Resultat:m.home_score==null||m.away_score==null?'':`${m.home_score}–${m.away_score}`,
+    Tippat_resultat:pred?`${pred.predicted_home??''}–${pred.predicted_away??''}`:'Saknat tips',
+    Tippat_1X2:predictedOutcome,Rätt_1X2:actualOutcome&&predictedOutcome?actualOutcome===predictedOutcome?'Ja':'Nej':'',
+    Exakt_resultat:pred&&m.home_score!=null&&m.away_score!=null?Number(pred.predicted_home)===Number(m.home_score)&&Number(pred.predicted_away)===Number(m.away_score)?'Ja':'Nej':'',
+    Resultatpoäng:pts?.score_points??'',Vald_målskytt:pred?.goalscorer_pick||pred?.manual_goalscorer_pick||'',Faktiska_målskyttar:actualScorers,
+    Målskyttspoäng:pts?.goalscorer_points??'',Summa_matchpoäng:pts?Number(pts.score_points||0)+Number(pts.goalscorer_points||0):''
+   });
+  }));
+  const roundSummary=people.map(person=>{
+   const rows=matchPoints.filter(p=>p.user_id===person.id);
+   const matchScore=rows.reduce((sum,p)=>sum+(Number(p.score_points)||0),0);
+   const scorerScore=rows.reduce((sum,p)=>sum+(Number(p.goalscorer_points)||0),0);
+   const result=bonusMap.get(person.id);
+   const bonus=Number(result?.bonus_points??result?.points??0)||0;
+   return {Deltagare:peopleById.get(person.id),Resultatpoäng:matchScore,Målskyttspoäng:scorerScore,Omgångsbonus:bonus,Totalpoäng:matchScore+scorerScore+bonus,Omgångsvinnare:result?.is_winner?'Ja':'Nej',Antal_registrerade_tips:predictions.filter(p=>p.user_id===person.id).length,Antal_matcher:matches.length};
+  }).sort((a,b)=>b.Totalpoäng-a.Totalpoäng||a.Deltagare.localeCompare(b.Deltagare,'sv'));
+  const standingsResult=await Promise.all([
+   supabaseClient.from('match_points').select('user_id,score_points,goalscorer_points'),
+   supabaseClient.from('gameweek_results').select('user_id,bonus_points,points')
+  ]);
+  const standingsError=standingsResult.find(x=>x.error);if(standingsError)throw standingsError.error;
+  const standings=new Map(people.map(p=>[p.id,{Deltagare:peopleById.get(p.id),Resultatpoäng:0,Målskyttspoäng:0,Omgångsbonus:0,Totalpoäng:0}]));
+  (standingsResult[0].data||[]).forEach(p=>{const row=standings.get(p.user_id);if(row){row.Resultatpoäng+=Number(p.score_points)||0;row.Målskyttspoäng+=Number(p.goalscorer_points)||0;}});
+  (standingsResult[1].data||[]).forEach(p=>{const row=standings.get(p.user_id);if(row)row.Omgångsbonus+=Number(p.bonus_points??p.points??0)||0;});
+  const standingsRows=[...standings.values()].map(row=>({...row,Totalpoäng:row.Resultatpoäng+row.Målskyttspoäng+row.Omgångsbonus})).sort((a,b)=>b.Totalpoäng-a.Totalpoäng||a.Deltagare.localeCompare(b.Deltagare,'sv')).map((row,i)=>({Placering:i+1,...row}));
+  const commentRows=people.map(person=>{const c=commentsByUser.get(person.id);return {Deltagare:peopleById.get(person.id),Kommentar:c?.comment||'',Senast_uppdaterad:c?tipsbladetExcelDate(c.updated_at):''};}).filter(row=>row.Kommentar);
+  const missing=tipRows.filter(row=>row.Tippat_resultat==='Saknat tips').length;
+  const wb=XLSX.utils.book_new();
+  tipsbladetAddSheet(wb,'Matcher',matchRows);
+  tipsbladetAddSheet(wb,'Alla tips',tipRows);
+  tipsbladetAddSheet(wb,'Omgångspoäng',roundSummary);
+  tipsbladetAddSheet(wb,'Totalställning',standingsRows);
+  tipsbladetAddSheet(wb,'Kommentarer',commentRows);
+  tipsbladetAddSheet(wb,'Kontroll',[
+   {Kontroll:'Omgång',Värde:Number(week.number)},
+   {Kontroll:'Antal matcher',Värde:matches.length},
+   {Kontroll:'Antal deltagare',Värde:people.length},
+   {Kontroll:'Förväntade tipsrader',Värde:matches.length*people.length},
+   {Kontroll:'Registrerade tipsrader',Värde:predictions.length},
+   {Kontroll:'Saknade tipsrader',Värde:missing},
+   {Kontroll:'Matcher med registrerat resultat',Värde:matches.filter(m=>m.home_score!=null&&m.away_score!=null).length},
+   {Kontroll:'Matcher utan registrerat resultat',Värde:matches.filter(m=>m.home_score==null||m.away_score==null).length},
+   {Kontroll:'Poängrader i omgången',Värde:matchPoints.length},
+   {Kontroll:'Kommentarer',Värde:commentRows.length},
+   {Kontroll:'Källa',Värde:'Supabase · Tipsbladet'},
+   {Kontroll:'Poängkälla',Värde:'Sparade värden i match_points och gameweek_results; inga poäng har räknats om.'}
+  ]);
+  const filename=`Tipsbladet-underlag-GW${Number(week.number)}-${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb,filename,{compression:true});
+  if(status)status.textContent=`Klart! ${filename} · ${matches.length} matcher, ${people.length} deltagare och ${missing} saknade tipsrader. Kontrollera fliken ”Kontroll” innan tidningen skrivs.`;
+ }catch(error){
+  console.error('Tipsbladet-exporten misslyckades:',error);
+  if(status)status.textContent='Exporten misslyckades: '+(error.message||error)+'. Inga uppgifter har ändrats i databasen.';
+ }finally{
+  if(button){button.disabled=false;button.textContent=originalText||'Ladda ner Excel-underlag';}
+ }
+}
+
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
  tipsbladetInstallPrompt=event;
